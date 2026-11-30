@@ -134,44 +134,44 @@ const vendorValidationSchema = Yup.object({
   vendorType: Yup.string().required("Vendor Type is required"),
   companyName: Yup.string().required("Company Name is required"),
   // contactPersonName: Yup.string().required("Contact Person Name is required"),
-  contactNumber: Yup.string()
-    .required("Contact Number is required")
-    .matches(/^[0-9]{10}$/, "Contact Number must be 10 digits"),
+  // contactNumber: Yup.string()
+  //   .required("Contact Number is required")
+  //   .matches(/^[0-9]{10}$/, "Contact Number must be 10 digits"),
   // alternateContactNumber: Yup.string().matches(
   //   /^[0-9]{10}$/,
   //   "Alternate Number must be 10 digits"
   // ),
-  emailAddress: Yup.string().required("Email is required").email("Invalid email"),
-  website: Yup.string().url("Invalid URL"),
-  organizationType: Yup.string().required("Organization Type is required"),
-  businessCategory: Yup.string().required("Business Category is required"),
+  // emailAddress: Yup.string().required("Email is required").email("Invalid email"),
+  // website: Yup.string().url("Invalid URL"),
+  // organizationType: Yup.string().required("Organization Type is required"),
+  // businessCategory: Yup.string().required("Business Category is required"),
   // country: Yup.string().required("Country is required"),
   region: Yup.string().required("Region is required"),
   state: Yup.string().required("State is required"),
   district: Yup.string().required("District is required"),
   city: Yup.string().required("City is required"),
-  pincode: Yup.string()
-    .required("Pincode is required")
-    .matches(/^(?!0{6})[0-9]{6}$/, "Must be a valid 6-digit pincode"),
-  completeAddress: Yup.string().required("Complete Address is required"),
-  gstNumber: Yup.string().matches(
-    /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
-    "Invalid GST Number"
-  ),
-  panNumber: Yup.string().matches(
-    /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
-    "Invalid PAN (e.g. ABCDE1234F)"
-  ),
-  supplierType: Yup.string().when("vendorType", {
-    is: "Supplier",
-    then: (s) => s.required("Supplier Type is required"),
-    otherwise: (s) => s.notRequired(),
-  }),
-  distributorType: Yup.string().when("vendorType", {
-    is: "Distributor",
-    then: (s) => s.required("Distributor Type is required"),
-    otherwise: (s) => s.notRequired(),
-  }),
+  // pincode: Yup.string()
+  //   .required("Pincode is required")
+  //   .matches(/^(?!0{6})[0-9]{6}$/, "Must be a valid 6-digit pincode"),
+  // completeAddress: Yup.string().required("Complete Address is required"),
+  // gstNumber: Yup.string().matches(
+  //   /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
+  //   "Invalid GST Number"
+  // ),
+  // panNumber: Yup.string().matches(
+  //   /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
+  //   "Invalid PAN (e.g. ABCDE1234F)"
+  // ),
+  // supplierType: Yup.string().when("vendorType", {
+  //   is: "Supplier",
+  //   then: (s) => s.required("Supplier Type is required"),
+  //   otherwise: (s) => s.notRequired(),
+  // }),
+  // distributorType: Yup.string().when("vendorType", {
+  //   is: "Distributor",
+  //   then: (s) => s.required("Distributor Type is required"),
+  //   otherwise: (s) => s.notRequired(),
+  // }),
 });
 
 // ✅ Vendor form documents (file inputs) are File objects inside formik values, and
