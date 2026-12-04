@@ -32,6 +32,7 @@ import autoTable from "jspdf-autotable";
 import useEnviroIndividualDB from "../../../../../hooks/salesExecutiveHook/salesExecutiveDB/enviroIndividualDB/useEnviroIndividualDB";
 import useCompany from "../../../../../hooks/common/useCompany";
 import useEnviroAdminIndDB from "../../../../../hooks/superAdminHook/superAdmindatabase/enviroDB/useEnviroAdminIndDB";
+import ScrollableX from "../../../../../components/uiComponents/scrollableTable/ScrollableX";
 
 function IndividualDatabase() {
   const navigate = useNavigate();
@@ -432,7 +433,8 @@ const [page, setPage] = useState(1);
       </div>
 
       <TableContainer component={Paper} sx={{ borderRadius: 3 }}>
-        <Table>
+        <ScrollableX>
+        <Table sx={{ minWidth: 900 }}>
           <TableHead>
             <TableRow sx={{ backgroundColor: theme.secondaryColor }}>
               {(
@@ -519,6 +521,7 @@ const [page, setPage] = useState(1);
             )}
           </TableBody>
         </Table>
+        </ScrollableX>
 
         <Pagination
           currentPage={page}

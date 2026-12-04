@@ -490,6 +490,7 @@ const CreateMonthlyPlanning = () => {
           "",
           "",
           "",
+          "",
           utcDateTime
         );
         setSearchTriggered(true);

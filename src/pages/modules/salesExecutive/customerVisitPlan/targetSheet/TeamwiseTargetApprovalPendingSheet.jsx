@@ -32,8 +32,7 @@ const TeamwiseTargetApprovalPendingSheet = () => {
   const { isEnviroSolution, isCompanyLoaded } = useCompany();
   const navigate = useNavigate();
   const {
-    loading,
-    teamWiseTargetQueue,
+    teamWiseQueueLoading: loading,
     fetchTeamWiseTargetQueue,
     reviewTargetSheet,
     resetTeamWiseTargetQueue,
@@ -45,11 +44,19 @@ const TeamwiseTargetApprovalPendingSheet = () => {
   const [reviewModal, setReviewModal] = useState(null);
   const [remarks, setRemarks] = useState("");
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [localLoading, setLocalLoading] = useState(true);
 
   useEffect(() => {
-    if (isCompanyLoaded && !isEnviroSolution) {
-      fetchTeamWiseTargetQueue();
-    }
+    const loadData = async () => {
+      if (isCompanyLoaded && !isEnviroSolution) {
+        setLocalLoading(true);
+        await fetchTeamWiseTargetQueue();
+        setLocalLoading(false);
+      } else {
+        setLocalLoading(false);
+      }
+    };
+    loadData();
     return () => {
       resetTeamWiseTargetQueue();
     };
@@ -104,7 +111,7 @@ const TeamwiseTargetApprovalPendingSheet = () => {
         linkText={[
           { text: "Customer Visit Plan" },
           { text: "Target Sheet", href: "/sales-executive/target-sheet" },
-          { text: "Pending Approval" },
+          {text:"Team Wise Target Sheet" , href: "/sales-executive/target-sheet/teamwise-target-sheet"},{ text: "Pending Approval" },
         ]}
       />
 
@@ -119,7 +126,7 @@ const TeamwiseTargetApprovalPendingSheet = () => {
           style={{ backgroundColor: theme.secondaryColor }}
         />
 
-        {loading ? (
+        {localLoading ? (
           <div className="flex justify-center items-center py-12">
             <LoaderSpinner />
           </div>

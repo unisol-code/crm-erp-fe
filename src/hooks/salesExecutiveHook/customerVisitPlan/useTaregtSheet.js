@@ -50,8 +50,8 @@ const useTargetSheet = () => {
     useState(false);
   const [individualIdWiseTargetLoading, setIndividualIdWiseTargetLoading] =
     useState(false);
-  const [teamWiseTargetLoading, setTeamWiseTargetLoading] = useState(false);
-  const [teamWiseQueueLoading, setTeamWiseQueueLoading] = useState(false);
+  const [teamWiseTargetLoading, setTeamWiseTargetLoading] = useState(true);
+  const [teamWiseQueueLoading, setTeamWiseQueueLoading] = useState(true);
 
   const [teamWiseTargetSheet, setTeamWiseTargetSheet] = useRecoilState(
     teamWiseTargetSheetStateAtom

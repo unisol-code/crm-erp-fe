@@ -32,6 +32,7 @@ import useCompany from "../../../../../hooks/common/useCompany";
 import useEnviroAdminOrgDB from "../../../../../hooks/superAdminHook/superAdmindatabase/enviroDB/useEnviroAdminOrgDB";
 import useAdminOrganizationDB from "../../../../../hooks/superAdminHook/superAdmindatabase/useAdminOrganizationDB";
 import ReactSelect from "react-select";
+import ScrollableX from "../../../../../components/uiComponents/scrollableTable/ScrollableX";
 
 function OrganizationalDatabase() {
   const {
@@ -327,7 +328,8 @@ function OrganizationalDatabase() {
         )}
 
         <TableContainer component={Paper}>
-          <Table>
+          <ScrollableX>
+          <Table sx={{ minWidth: 900 }}>
             <TableHead>
               <TableRow style={{ backgroundColor: theme.secondaryColor }}>
                 <TableCell sx={{ padding: 2 }}>Sr.No</TableCell>
@@ -440,6 +442,7 @@ function OrganizationalDatabase() {
               )}
             </TableBody>
           </Table>
+          </ScrollableX>
           <Pagination
             currentPage={paginationData?.currentPage}
             totalItems={paginationData?.totalItems}

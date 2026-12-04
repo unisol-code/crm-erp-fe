@@ -8,6 +8,8 @@ import MonthlyProductTargetPlanningTable from "./MonthlyProductTargetPlanningTab
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import Button from "../../../../../components/uiComponents/button/Button";
+import Select from "react-select";
+// import "react-select/dist/react-select.css";
 
 // ==================== HELPER FUNCTIONS ====================
 
@@ -195,7 +197,7 @@ const TextArea = ({ name, value, onChange, placeholder, rows = 2, disabled = fal
 function ViewMonthlyPlanningDetails() {
   const { theme } = useTheme();
   const { month, year, id } = useParams();
-  const { fetchMonthlyPlanningDetailsById, monthlyPlanningDetails, loading, updateMonthlyPlanning, fetchTargetSheetYearlySummary, targetSheetYearlySummary, resetTargetSheetYearlySummary } = useMonthlyPlanning();
+  const { fetchMonthlyPlanningDetailsById, monthlyPlanningDetails, loading, updateMonthlyPlanning, fetchTargetSheetYearlySummary, targetSheetYearlySummary, resetTargetSheetYearlySummary, fetchReasonWhyDoctorSaidNo, reasonWhyDoctorSaidNo, reasonLoading } = useMonthlyPlanning();
 
   useEffect(() => {
     if (id) {
@@ -263,8 +265,8 @@ function ViewMonthlyPlanningDetails() {
   );
 
   const salesStatusOptions = [
-    { label: "Continued", value: "continued" },
-    { label: "Completed", value: "completed" },
+    { label: "Continued", value: "Continued" },
+    { label: "Completed", value: "Completed" },
   ];
 
   const meetingStatusOptions = [
@@ -288,10 +290,10 @@ function ViewMonthlyPlanningDetails() {
       otherwise: (schema) => schema.notRequired(),
     }),
     cancelReason: Yup.string().when("meetingStatus", {
-  is: "cancel",
-  then: (schema) => schema.required("Cancellation reason is required"),
-  otherwise: (schema) => schema.notRequired(),
-}),
+      is: "cancel",
+      then: (schema) => schema.required("Cancellation reason is required"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
     productFeatureBenefitExplainedStatus: Yup.string(),
     productFeatureBenefitExplainedText: Yup.string(),
     isProductDryDemoDone: Yup.string(),
@@ -309,13 +311,39 @@ function ViewMonthlyPlanningDetails() {
       otherwise: (schema) => schema.notRequired(),
     }),
     remark: Yup.string(),
-    nextMeetingDateTime: Yup.string().when("salesProcessStatus", {
-      is: "continued",
+    reasonForNonInterest: Yup.string().when("wantToBuy", {
+      is: "no",
+      then: (schema) => schema.required("Reason for non-interest is required"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    youWantToContinueWithDoctorStatus: Yup.string().when("wantToBuy", {
+      is: "no",
+      then: (schema) => schema.required("Continue with doctor status is required"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    youWantToContinueWithDoctorRemark: Yup.string().when(["wantToBuy", "youWantToContinueWithDoctorStatus"], {
+      is: ["no", "yes"],
+      then: (schema) => schema.required("Remark is required"),
+      otherwise: (schema) => schema.notRequired(),
+    }).when(["wantToBuy", "youWantToContinueWithDoctorStatus"], {
+      is: ["no", "no"],
+      then: (schema) => schema.required("Remark is required"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    salesProcessStatus: Yup.string().when("wantToBuy", {
+      is: "no",
+      then: (schema) => schema.required("Sales process status is required"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    requiredSupport: Yup.string(),
+    comments: Yup.string(),
+    nextMeetingDateTime: Yup.string().when(["salesProcessStatus", "wantToBuy"], {
+      is: ["Continued", "yes"],
       then: (schema) => schema.required("Next meeting date & time is required"),
       otherwise: (schema) => schema.notRequired(),
     }),
-    nextCallObjective: Yup.string().when("salesProcessStatus", {
-      is: "continued",
+    nextCallObjective: Yup.string().when(["salesProcessStatus", "wantToBuy"], {
+      is: ["Continued", "yes"],
       then: (schema) => schema.required("Next call objective is required"),
       otherwise: (schema) => schema.notRequired(),
     }),
@@ -325,15 +353,13 @@ function ViewMonthlyPlanningDetails() {
       then: (schema) => schema.required("Quotation number is required"),
       otherwise: (schema) => schema.notRequired(),
     }),
-    requiredSupport: Yup.string(),
-    comments: Yup.string(),
-    orderDate: Yup.string().when("salesProcessStatus", {
-      is: "completed",
+    orderDate: Yup.string().when(["salesProcessStatus", "wantToBuy"], {
+      is: ["Completed", "yes"],
       then: (schema) => schema.required("Order date is required"),
       otherwise: (schema) => schema.notRequired(),
     }),
-    purchaseNumber: Yup.string().when("salesProcessStatus", {
-      is: "completed",
+    purchaseNumber: Yup.string().when(["salesProcessStatus", "wantToBuy"], {
+      is: ["Completed", "yes"],
       then: (schema) => schema.required("Purchase number is required"),
       otherwise: (schema) => schema.notRequired(),
     }),
@@ -359,18 +385,25 @@ function ViewMonthlyPlanningDetails() {
       wantToBuy: "",
       expectedSalesClosureDate: "",
       remark: "",
+      reasonForNonInterest: "",
+      youWantToContinueWithDoctorStatus: "",
+      youWantToContinueWithDoctorRemark: "",
+      salesProcessStatus: "",
+      requiredSupport: "",
+      comments: "",
       nextMeetingDateTime: "",
       nextCallObjective: "",
       quotationSubmitted: "",
       quotationNumber: "",
-      requiredSupport: "",
-      comments: "",
       orderDate: "",
       purchaseNumber: "",
-      salesProcessStatus: "",
     },
     validationSchema: validationSchema,
-    onSubmit: async (values) => {
+    onSubmit: async (values, { setSubmitting }) => {
+      console.log("Form submit triggered, values:", values);
+      console.log("Formik errors:", formik.errors);
+      console.log("Formik touched:", formik.touched);
+      
       // Create payload without the read-only fields
       const payload = {
         visitDateTime: values.visitDate ? new Date(values.visitDate).toISOString() : null,
@@ -405,15 +438,22 @@ function ViewMonthlyPlanningDetails() {
           text: values.concernText,
         },
         wantToBuy: {
-          status: values.wantToBuy,
+          status: values.wantToBuy ? values.wantToBuy.charAt(0).toUpperCase() + values.wantToBuy.slice(1) : "",
           ...(values.wantToBuy === "yes" && {
             expectedSalesClosureDate: values.expectedSalesClosureDate ? new Date(values.expectedSalesClosureDate).toISOString() : null,
             remark: values.remark,
           }),
+          ...(values.wantToBuy === "no" && {
+            ReasonForNonInterest: values.reasonForNonInterest,
+          }),
         },
+        youWantToContinueWithDoctor: values.wantToBuy === "no" ? {
+          status: values.youWantToContinueWithDoctorStatus ? values.youWantToContinueWithDoctorStatus.charAt(0).toUpperCase() + values.youWantToContinueWithDoctorStatus.slice(1) : "",
+          remark: values.youWantToContinueWithDoctorRemark,
+        } : undefined,
         isSalesProcess: {
           status: values.salesProcessStatus,
-          ...(values.salesProcessStatus === "completed" && {
+          ...(values.salesProcessStatus === "Completed" && {
             orderDate: values.orderDate,
             purchaseNumber: values.purchaseNumber,
           }),
@@ -430,10 +470,20 @@ function ViewMonthlyPlanningDetails() {
         comments: values.comments,
       };
 
+      // Remove undefined fields
+      Object.keys(payload).forEach(key => payload[key] === undefined && delete payload[key]);
+
       console.log("Save Payload:", payload);
       
       // Call API to save data - only update meeting details, not the planning info
-      await updateMonthlyPlanning(id, payload);
+      try {
+        await updateMonthlyPlanning(id, payload);
+        console.log("API call successful");
+      } catch (error) {
+        console.error("API call failed:", error);
+      } finally {
+        setSubmitting(false);
+      }
     },
   });
 
@@ -441,6 +491,13 @@ function ViewMonthlyPlanningDetails() {
   const isPostponed = formik.values.meetingStatus === "postponed";
   const isCancelled = formik.values.meetingStatus === "cancel"; 
   const { canEditMeetingDetails, isPlanningMonthExpired, planningMonth } = validation;
+
+  // Fetch reason for non-interest when wantToBuy changes to "no"
+  useEffect(() => {
+    if (formik.values.wantToBuy === "no" && (!reasonWhyDoctorSaidNo || !reasonWhyDoctorSaidNo.data)) {
+      fetchReasonWhyDoctorSaidNo();
+    }
+  }, [formik.values.wantToBuy, reasonWhyDoctorSaidNo]);
 
   // Set initial values when data loads
   useEffect(() => {
@@ -464,21 +521,42 @@ function ViewMonthlyPlanningDetails() {
         doctorQuestionText: data.doctorQuestion?.text || "",
         concernStatus: data.concern?.status || "",
         concernText: data.concern?.text || "",
-        wantToBuy: data.wantToBuy?.status || "",
+        wantToBuy: data.wantToBuy?.status?.toLowerCase() || "",
         expectedSalesClosureDate: data.wantToBuy?.expectedSalesClosureDate ? formatDate(data.wantToBuy.expectedSalesClosureDate) : "",
         remark: data.wantToBuy?.remark || "",
+        reasonForNonInterest: data.wantToBuy?.ReasonForNonInterest || "",
+        youWantToContinueWithDoctorStatus: data.youWantToContinueWithDoctor?.status?.toLowerCase() || "",
+        youWantToContinueWithDoctorRemark: data.youWantToContinueWithDoctor?.remark || "",
+        salesProcessStatus: data.isSalesProcess?.status 
+          ? data.isSalesProcess.status.charAt(0).toUpperCase() + data.isSalesProcess.status.slice(1).toLowerCase()
+          : "",
+        requiredSupport: data.requiredSupport || "",
+        comments: data.comments || "",
         nextMeetingDateTime: data.nextMeetingDateTime ? data.nextMeetingDateTime.slice(0, 16) : "",
         nextCallObjective: data.nextMeetingObjective || "",
         quotationSubmitted: data.quotationSubmitted?.status || "",
         quotationNumber: data.quotationSubmitted?.quotationNumber || "",
-        requiredSupport: data.requiredSupport || "",
-        comments: data.comments || "",
         orderDate: data.isSalesProcess?.orderDate || "",
         purchaseNumber: data.isSalesProcess?.purchaseNumber || "",
-        salesProcessStatus: data.isSalesProcess?.status || "",
       });
     }
   }, [data]);
+
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
+    // Touch all fields to show validation errors
+    const fieldNames = Object.keys(formik.values);
+    fieldNames.forEach(name => formik.setFieldTouched(name, true));
+    
+    // Validate
+    const errors = await formik.validateForm();
+    console.log("Validation errors:", errors);
+    
+    if (Object.keys(errors).length === 0) {
+      // No errors, proceed with submit
+      await formik.handleSubmit(e);
+    }
+  };
 
   if (loading) {
     return (
@@ -547,22 +625,22 @@ function ViewMonthlyPlanningDetails() {
               <Item label="Organization" value={data.selectOrganization} />
               <Item label="Product to Promote" value={data.productToBePromoted} />
               <Item label="Call Objective" value={data.callObjective} />
-            </div>
           </div>
+        </div>
 
-          {/* Monthly Product Target Planning (yearly target summary) */}
-          <div className="px-6 pb-6">
-            <MonthlyProductTargetPlanningTable
-              data={yearlySummaryData}
-              filters={yearlySummaryFilters}
-              loading={summaryLoading}
-              message={yearlySummaryMessage}
-            />
-          </div>
+      {/* Monthly Product Target Planning (yearly target summary) */}
+      <div className="px-6 pb-6">
+        <MonthlyProductTargetPlanningTable
+          data={yearlySummaryData}
+          filters={yearlySummaryFilters}
+          loading={summaryLoading}
+          message={yearlySummaryMessage}
+        />
+      </div>
 
-          {/* Meeting Form Section */}
-          {/* {!isPlanningMonthExpired ? ( */}
-            <form onSubmit={formik.handleSubmit} className="p-6 space-y-8">
+      {/* Meeting Form Section */}
+      {/* {!isPlanningMonthExpired ? ( */}
+        <form onSubmit={handleFormSubmit} className="p-6 space-y-8">
               {/* Visit Date & Meeting Status */}
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-5 rounded-xl">
                 <h3 className="font-semibold text-gray-800 text-lg mb-4 flex items-center gap-2">
@@ -857,7 +935,26 @@ function ViewMonthlyPlanningDetails() {
                         name="wantToBuy"
                         options={["yes", "no"]}
                         value={formik.values.wantToBuy}
-                        onChange={(val) => formik.setFieldValue("wantToBuy", val)}
+                        onChange={(val) => {
+                          formik.setFieldValue("wantToBuy", val);
+                          if (val === "yes") {
+                            // Clear No-specific fields
+                            formik.setFieldValue("reasonForNonInterest", "");
+                            formik.setFieldValue("youWantToContinueWithDoctorStatus", "");
+                            formik.setFieldValue("youWantToContinueWithDoctorRemark", "");
+                          } else if (val === "no") {
+                            // Clear Yes-specific fields
+                            formik.setFieldValue("expectedSalesClosureDate", "");
+                            formik.setFieldValue("remark", "");
+                            // Clear Yes-only sales process fields
+                            formik.setFieldValue("nextMeetingDateTime", "");
+                            formik.setFieldValue("nextCallObjective", "");
+                            formik.setFieldValue("quotationSubmitted", "");
+                            formik.setFieldValue("quotationNumber", "");
+                            formik.setFieldValue("orderDate", "");
+                            formik.setFieldValue("purchaseNumber", "");
+                          }
+                        }}
                         // disabled={!canEditMeetingDetails}
                       />
 
@@ -889,6 +986,145 @@ function ViewMonthlyPlanningDetails() {
                           </div>
                         </div>
                       )}
+
+                      {/* Conditional fields for Want to Buy = No */}
+                      {formik.values.wantToBuy === "no" && (
+                        <div className="space-y-5 pl-4 border-l-4 border-red-400 ml-4 mt-4">
+                          {/* Reason for Non-Interest Dropdown */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Reason for Non-Interest *</label>
+                            {reasonLoading ? (
+                              <div className="flex items-center gap-2">
+                                <LoaderSpinner size="sm" />
+                                <span className="text-sm text-gray-500">Loading reasons...</span>
+                              </div>
+                            ) : (
+                              <>
+                                <Select
+                                  name="reasonForNonInterest"
+                                  value={formik.values.reasonForNonInterest ? { label: formik.values.reasonForNonInterest, value: formik.values.reasonForNonInterest } : null}
+                                  onChange={(option) => formik.setFieldValue("reasonForNonInterest", option?.value || "")}
+                                  options={reasonWhyDoctorSaidNo?.data?.map((reason) => ({ label: reason, value: reason })) || []}
+                                  placeholder="Select reason for non-interest"
+                                  className="w-full"
+                                  classNamePrefix="react-select"
+                                  isClearable
+                                  styles={{
+                                    control: (provided, state) => ({
+                                      ...provided,
+                                      borderColor: state.isFocused ? "#3b82f6" : "#d1d5db",
+                                      boxShadow: state.isFocused ? "0 0 0 1px #3b82f6" : "none",
+                                      "&:hover": { borderColor: "#9ca3af" },
+                                    }),
+                                    menu: (provided) => ({
+                                      ...provided,
+                                      zIndex: 9999,
+                                    }),
+                                  }}
+                                  // disabled={!canEditMeetingDetails}
+                                />
+                                {formik.touched.reasonForNonInterest && formik.errors.reasonForNonInterest && (
+                                  <p className="text-red-500 text-xs mt-1">{formik.errors.reasonForNonInterest}</p>
+                                )}
+                              </>
+                            )}
+                          </div>
+
+                          {/* Do You Want to Continue With This Doctor? */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Do You Want to Continue With This Doctor? *</label>
+                            <div className="flex gap-4">
+                              {["yes", "no"].map((opt) => (
+                                <label key={opt} className="flex items-center gap-1 cursor-pointer">
+                                  <input
+                                    type="radio"
+                                    name="youWantToContinueWithDoctorStatus"
+                                    value={opt}
+                                    checked={formik.values.youWantToContinueWithDoctorStatus === opt}
+                                    onChange={(e) => formik.setFieldValue("youWantToContinueWithDoctorStatus", e.target.value)}
+                                    // disabled={!canEditMeetingDetails}
+                                    className="w-4 h-4 text-blue-600 disabled:opacity-50"
+                                  />
+                                  <span className="text-sm capitalize">{opt}</span>
+                                </label>
+                              ))}
+                            </div>
+                            {formik.touched.youWantToContinueWithDoctorStatus && formik.errors.youWantToContinueWithDoctorStatus && (
+                              <p className="text-red-500 text-xs mt-1">{formik.errors.youWantToContinueWithDoctorStatus}</p>
+                            )}
+                          </div>
+
+                          {/* Remark for Continue With Doctor */}
+                          {(formik.values.youWantToContinueWithDoctorStatus === "yes" || formik.values.youWantToContinueWithDoctorStatus === "no") && (
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 mb-1">Remark *</label>
+                              <TextArea
+                                name="youWantToContinueWithDoctorRemark"
+                                value={formik.values.youWantToContinueWithDoctorRemark}
+                                onChange={(val) => formik.setFieldValue("youWantToContinueWithDoctorRemark", val)}
+                                placeholder="Enter remark..."
+                                rows={2}
+                                // disabled={!canEditMeetingDetails}
+                              />
+                              {formik.touched.youWantToContinueWithDoctorRemark && formik.errors.youWantToContinueWithDoctorRemark && (
+                                <p className="text-red-500 text-xs mt-1">{formik.errors.youWantToContinueWithDoctorRemark}</p>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Is Sales Process? */}
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Is Sales Process? *</label>
+                            <SelectInput
+                              name="salesProcessStatus"
+                              value={formik.values.salesProcessStatus}
+                              onChange={(e) => {
+                                formik.setFieldValue("salesProcessStatus", e.target.value);
+                                if (e.target.value !== "Continued") {
+                                  formik.setFieldValue("nextMeetingDateTime", "");
+                                  formik.setFieldValue("nextCallObjective", "");
+                                }
+                                if (e.target.value !== "Completed") {
+                                  formik.setFieldValue("orderDate", "");
+                                  formik.setFieldValue("purchaseNumber", "");
+                                }
+                              }}
+                              options={salesStatusOptions}
+                              // disabled={!canEditMeetingDetails}
+                            />
+                            {formik.touched.salesProcessStatus && formik.errors.salesProcessStatus && (
+                              <p className="text-red-500 text-xs mt-1">{formik.errors.salesProcessStatus}</p>
+                            )}
+                          </div>
+
+                          {/* Required Support and Comments - Show when Sales Process is Continued or Completed */}
+                          {(formik.values.salesProcessStatus === "Continued" || formik.values.salesProcessStatus === "Completed") && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Required Support</label>
+                                <TextInput
+                                  name="requiredSupport"
+                                  value={formik.values.requiredSupport}
+                                  onChange={(val) => formik.setFieldValue("requiredSupport", val)}
+                                  placeholder="Any support required? (e.g., Marketing support)"
+                                  // disabled={!canEditMeetingDetails}
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Comments</label>
+                                <TextArea
+                                  name="comments"
+                                  value={formik.values.comments}
+                                  onChange={(val) => formik.setFieldValue("comments", val)}
+                                  placeholder="Additional comments..."
+                                  rows={3}
+                                  // disabled={!canEditMeetingDetails}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {/* Visits done */}
@@ -901,43 +1137,43 @@ function ViewMonthlyPlanningDetails() {
                       </div>
                     </div>
 
-                    {/* Sales process dropdown */}
-                    <div className="bg-white p-5 border border-gray-200 rounded-xl shadow-sm">
-                      <h3 className="font-semibold text-gray-800 text-lg mb-4 flex items-center gap-2">
-                        <span className="w-1 h-6 bg-yellow-500 rounded-full"></span>
-                        Is sales process
-                      </h3>
-                      <div className="grid grid-cols-1 gap-5">
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Update Sales Status</label>
-                          <SelectInput
-                            name="salesProcessStatus"
-                            value={formik.values.salesProcessStatus}
-                            onChange={(e) => {
-                              formik.setFieldValue("salesProcessStatus", e.target.value);
-                              if (e.target.value !== "continued") {
-                                formik.setFieldValue("nextMeetingDateTime", "");
-                                formik.setFieldValue("nextCallObjective", "");
-                                formik.setFieldValue("quotationSubmitted", "");
-                                formik.setFieldValue("quotationNumber", "");
-                                formik.setFieldValue("requiredSupport", "");
-                                formik.setFieldValue("comments", "");
-                              }
-                              if (e.target.value !== "completed") {
-                                formik.setFieldValue("orderDate", "");
-                                formik.setFieldValue("purchaseNumber", "");
-                              }
-                            }}
-                            options={salesStatusOptions}
-                            // disabled={!canEditMeetingDetails}
-                          />
+                    {/* Sales process dropdown - Only show for Want to Buy = Yes or not selected */}
+                    {formik.values.wantToBuy !== "no" && (
+                      <div className="bg-white p-5 border border-gray-200 rounded-xl shadow-sm">
+                        <h3 className="font-semibold text-gray-800 text-lg mb-4 flex items-center gap-2">
+                          <span className="w-1 h-6 bg-yellow-500 rounded-full"></span>
+                          Is sales process
+                        </h3>
+                        <div className="grid grid-cols-1 gap-5">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Update Sales Status</label>
+                            <SelectInput
+                              name="salesProcessStatus"
+                              value={formik.values.salesProcessStatus}
+                              onChange={(e) => {
+                                formik.setFieldValue("salesProcessStatus", e.target.value);
+                                if (e.target.value !== "Continued") {
+                                  formik.setFieldValue("nextMeetingDateTime", "");
+                                  formik.setFieldValue("nextCallObjective", "");
+                                  formik.setFieldValue("quotationSubmitted", "");
+                                  formik.setFieldValue("quotationNumber", "");
+                                }
+                                if (e.target.value !== "Completed") {
+                                  formik.setFieldValue("orderDate", "");
+                                  formik.setFieldValue("purchaseNumber", "");
+                                }
+                              }}
+                              options={salesStatusOptions}
+                              // disabled={!canEditMeetingDetails}
+                            />
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    )}
                   </div>
 
-                  {/* Next Meeting Fields - Show when Sales Process is "Continued" */}
-                  {formik.values.salesProcessStatus === "continued" && (
+                  {/* Next Meeting Fields - Show when Sales Process is "Continued" and Want to Buy is not "no" */}
+                  {formik.values.salesProcessStatus === "Continued" && formik.values.wantToBuy !== "no" && (
                     <div className="bg-white p-5 border border-gray-200 rounded-xl shadow-sm">
                       <h3 className="font-semibold text-gray-800 text-lg mb-4 flex items-center gap-2">
                         <span className="w-1 h-6 bg-purple-500 rounded-full"></span>
@@ -1031,8 +1267,8 @@ function ViewMonthlyPlanningDetails() {
                     </div>
                   )}
 
-                  {/* Order Details - Show when Sales Process is "Completed" */}
-                  {formik.values.salesProcessStatus === "completed" && (
+                  {/* Order Details - Show when Sales Process is "Completed" and Want to Buy is not "no" */}
+                  {formik.values.salesProcessStatus === "Completed" && formik.values.wantToBuy !== "no" && (
                     <div className="bg-white p-5 border border-gray-200 rounded-xl shadow-sm">
                       <h3 className="font-semibold text-gray-800 text-lg mb-4 flex items-center gap-2">
                         <span className="w-1 h-6 bg-green-500 rounded-full"></span>
