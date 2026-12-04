@@ -17,6 +17,8 @@ const useMonthlyPlanning = () => {
     const [monthlySummary, setMonthlySummary] = useRecoilState(monthlySummaryStateAtom);
     const [teamWiseYearlyPlanning, setTeamWiseYearlyPlanning] = useRecoilState(teamWiseYearlyPlanningStateAtom);
     const [teamWiseMonthMonthlyPlanning, setTeamWiseMonthMonthlyPlanning] = useRecoilState(teamWiseMonthMonthlyPlanningStateAtom);
+    const [reasonWhyDoctorSaidNo, setReasonWhyDoctorSaidNo] = useState(null);
+    const [reasonLoading, setReasonLoading] = useState(false);
 
 
     const fetchMonthlyPlanningList = async (id, page, limit, fromDate, toDate) => {
@@ -265,6 +267,24 @@ const useMonthlyPlanning = () => {
         setTeamWiseMonthMonthlyPlanning(null);
     };
 
+    const fetchReasonWhyDoctorSaidNo = async () => {
+        setReasonLoading(true);
+        try {
+            const res = await fetchData({
+                method: "GET",
+                url: `${conf.apiBaseUrl}planning/reason-why-doctor-said-no`
+            });
+            if (res) {
+                setReasonWhyDoctorSaidNo(res);
+            }
+        } catch (err) {
+            console.error("Error while fetching reason why doctor said no:", err);
+            toast.error("Failed to fetch reason why doctor said no");
+        } finally {
+            setReasonLoading(false);
+        }
+    };
+
     return {
         monthlyPlanningList,
         loading,
@@ -285,7 +305,10 @@ const useMonthlyPlanning = () => {
         teamWiseYearlyPlanning,
         fetchAdminTeamMonthWiseMonthlyPlanning,
         teamWiseMonthMonthlyPlanning,
-        resetTeamWiseMonthMonthlyPlanning
+        resetTeamWiseMonthMonthlyPlanning,
+        reasonWhyDoctorSaidNo,
+        fetchReasonWhyDoctorSaidNo,
+        reasonLoading
     };
 };
 

@@ -18,6 +18,8 @@ const useMonthlyPlanning = () => {
     const [targetSheetYearlySummary, setTargetSheetYearlySummary] = useRecoilState(targetSheetYearlySummaryStateAtom);
     const [teamWiseYearlyPlanning, setTeamWiseYearlyPlanning] = useRecoilState(teamWiseYearlyPlanningStateAtom);
     const [teamWiseMonthMonthlyPlanning, setTeamWiseMonthMonthlyPlanning] = useRecoilState(teamWiseMonthMonthlyPlanningStateAtom);
+    const [reasonWhyDoctorSaidNo, setReasonWhyDoctorSaidNo] = useState(null);
+    const [reasonLoading, setReasonLoading] = useState(false);
     // Guards against a stale in-flight yearly-summary response overwriting a newer one
     const yearlySummaryReqIdRef = useRef(0);
     const fetchMonthlyPlanningList = async (page, limit, fromDate, toDate) => {
@@ -307,6 +309,43 @@ const resetTeamWiseYearlyPlanning = () => {
         }
     };
 
+    const fetchReasonWhyDoctorSaidNo = async () => {
+        setReasonLoading(true);
+        try {
+            const res = await fetchData({
+                method: "GET",
+                url: `${conf.apiBaseUrl}planning/reason-why-doctor-said-no`
+            });
+            if (res) {
+                setReasonWhyDoctorSaidNo(res);
+            }
+        } catch (err) {
+            console.error("Error while fetching reason why doctor said no:", err);
+            toast.error("Failed to fetch reason why doctor said no");
+        } finally {
+            setReasonLoading(false);
+        }
+    };
+
+    const fetchDoctorDiscontinuedPlannings = async (id) => {
+        setLoading(true);
+        try {
+            const res = await fetchData({
+                method: "GET",
+                url: `${conf.apiBaseUrl}planning/doctor-discontinued-plannings${id ? `/${id}` : ""}`
+            });
+            if (res) {
+                setMonthlyPlanningDetails(res);
+                return res;
+            }
+        } catch (err) {
+            console.error("Error while fetching doctor discontinued plannings:", err);
+            toast.error("Failed to fetch doctor discontinued plannings");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return {
         monthlyPlanningList,
         loading,
@@ -330,7 +369,11 @@ const resetTeamWiseYearlyPlanning = () => {
         resetTeamWiseYearlyPlanning,
         teamWiseMonthMonthlyPlanning,
         fetchTeamWiseMonthMonthlyPlanning,
-        resetTeamWiseMonthMonthlyPlanning
+        resetTeamWiseMonthMonthlyPlanning,
+        reasonWhyDoctorSaidNo,
+        fetchReasonWhyDoctorSaidNo,
+        reasonLoading,
+        fetchDoctorDiscontinuedPlannings
     };
 };
 

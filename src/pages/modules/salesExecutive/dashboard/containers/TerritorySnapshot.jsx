@@ -52,8 +52,8 @@ const TerritorySnapshot = () => {
       sx={{
         width: {
           xs: "100%",
-          sm: "80%",
-          md: "60%",
+          sm: "95%",
+          md: "80%",
           lg: "60%",
         },
         mx: "auto",
@@ -63,8 +63,10 @@ const TerritorySnapshot = () => {
       <CardHeader
         sx={{
           display: "flex",
+          flexWrap: "wrap", // Allows filters to drop below title on mobile
           gap: 2,
           background: theme.secondaryColor,
+          alignItems: "flex-start",
         }}
         title={
           <Typography
@@ -72,6 +74,7 @@ const TerritorySnapshot = () => {
             sx={{
               fontWeight: 600,
               fontSize: { xs: "1rem", sm: "1.1rem" },
+              mt: { xs: 0.5, sm: 1 },
             }}
           >
             Territory Snapshot
@@ -80,6 +83,7 @@ const TerritorySnapshot = () => {
         action={
           <Box display="flex" gap={1} flexWrap="wrap"
             sx={{
+              width: { xs: "100%", sm: "auto" }, // Take full width on mobile
               flexDirection: {
                 xs: "column",  // Mobile → stack vertically
                 sm: "row",     // Tablet → side by side
@@ -88,45 +92,53 @@ const TerritorySnapshot = () => {
                 xs: "stretch", // full width on mobile
                 sm: "center",
               },
+              mt: { xs: 1, sm: 0 },
             }}>
-            <Select
-              options={cityOptions}
-              value={selectedCity}
-              onChange={(selected) => setSelectedCity(selected)}
-              placeholder="Select City"
-              isClearable
-              styles={{
-                container: (base) => ({ ...base, minWidth: 120 }),
-              }}
-            />
-            <Select
-              options={specialityOptions}
-              value={selectedSpeciality}
-              onChange={setSelectedSpeciality}
-              placeholder="Select Speciality"
-              isClearable
-              styles={{
-                container: (base) => ({ ...base, minWidth: 160 }),
-              }}
-            />
-
+            <Box sx={{ flex: 1, minWidth: { xs: "100%", sm: "150px" } }}>
+              <Select
+                options={cityOptions}
+                value={selectedCity}
+                onChange={(selected) => setSelectedCity(selected)}
+                placeholder="Select City"
+                isClearable
+                styles={{
+                  container: (base) => ({ ...base, width: "100%" }), // Full width instead of min-width
+                }}
+              />
+            </Box>
+            <Box sx={{ flex: 1, minWidth: { xs: "100%", sm: "150px" } }}>
+              <Select
+                options={specialityOptions}
+                value={selectedSpeciality}
+                onChange={setSelectedSpeciality}
+                placeholder="Select Speciality"
+                isClearable
+                styles={{
+                  container: (base) => ({ ...base, width: "100%" }), // Full width instead of min-width
+                }}
+              />
+            </Box>
           </Box>
         }
       />
       <CardContent
         sx={{
           display: "flex",
-          flexWrap: "wrap",
           justifyContent: "center",
-          gap: 2,
-          px: 2,
+          alignItems: "center",
+          px: { xs: 1, sm: 2 },
+          pb: { xs: 1, sm: 2 },
           height: { xs: 300, sm: 350, md: 400 },
+          width: "100%",
         }}
       >
-        <TerritorySnapshotChart
-          city={selectedCity?.value}
-          speciality={selectedSpeciality?.value}
-        />
+        {/* Wrap the chart so it takes exactly 100% of the available space */}
+        <Box sx={{ width: "100%", height: "100%", position: "relative" }}>
+          <TerritorySnapshotChart
+            city={selectedCity?.value}
+            speciality={selectedSpeciality?.value}
+          />
+        </Box>
       </CardContent>
     </Card>
   );

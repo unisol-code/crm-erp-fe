@@ -24,8 +24,7 @@ const TeamWiseTargetSheet = () => {
   const { isEnviroSolution, isCompanyLoaded } = useCompany();
   const navigate = useNavigate();
   const {
-    loading,
-    teamWiseTargetSheet,
+    teamWiseTargetLoading,
     fetchTeamWiseTargetSheet,
     resetTeamWiseTargetSheet,
   } = useTargetSheet();
@@ -36,13 +35,21 @@ const TeamWiseTargetSheet = () => {
   const [teamDrillId, setTeamDrillId] = useState(null);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
+  const [localLoading, setLocalLoading] = useState(true);
 
   const yearOptions = Array.from({ length: 11 }, (_, i) => new Date().getFullYear() - 5 + i);
 
   useEffect(() => {
-    if (isCompanyLoaded && !isEnviroSolution) {
-      fetchTeamWiseTargetSheet(year, teamDrillId ?? undefined);
-    }
+    const loadData = async () => {
+      if (isCompanyLoaded && !isEnviroSolution) {
+        setLocalLoading(true);
+        await fetchTeamWiseTargetSheet(year, teamDrillId ?? undefined);
+        setLocalLoading(false);
+      } else {
+        setLocalLoading(false);
+      }
+    };
+    loadData();
     return () => {
       resetTeamWiseTargetSheet();
     };
@@ -98,7 +105,7 @@ const TeamWiseTargetSheet = () => {
   return (
     <div className="w-full min-h-screen">
       <BreadCrumb
-        linkText={[{ text: "Customer Visit Plan" }, { text: "Target Sheet" }]}
+        linkText={[{ text: "Customer Visit Plan" }, { text: "Target Sheet" , href: "/sales-executive/target-sheet" }, { text: "Team Wise Target Sheet" }]}
       />
 
       <div className="p-4 bg-white rounded-2xl">
@@ -159,7 +166,7 @@ const TeamWiseTargetSheet = () => {
         <DataTable
           columns={columns}
           rows={paginatedRows}
-          loading={loading}
+          loading={localLoading}
           emptyMessage="No team target sheet data available."
           srNoStartIndex={(page - 1) * limit}
           onRowView={handleRowView}

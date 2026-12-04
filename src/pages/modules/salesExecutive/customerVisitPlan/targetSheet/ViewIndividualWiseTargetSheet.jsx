@@ -18,7 +18,7 @@ const APPROVAL_ROLES = [
 
 const getApprovalStatus = (status) => {
   const normalized = String(status || "pending").toLowerCase();
-  if (normalized.includes("approve")) return "approved";
+  if (normalized.includes("approve") || normalized === "skipped") return "approved";
   if (normalized.includes("reject")) return "rejected";
   return "pending";
 };
@@ -55,6 +55,8 @@ const ViewIndividualWiseTargetSheet = () => {
   const approvalStages = APPROVAL_ROLES.map((role) => ({
     role,
     status: getApprovalStatus(approvals?.[role]?.status),
+    remarks: approvals?.[role]?.remarks || "",
+    actionDate: approvals?.[role]?.actionDate || null,
   }));
   const approvedCount = approvalStages.filter(
     (stage) => stage.status === "approved"
@@ -120,12 +122,22 @@ const ViewIndividualWiseTargetSheet = () => {
       />
 
       <div className="p-4 bg-white rounded-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-3xl font-bold text-gray-800">
-            Individual Wise Target Sheet Detail
-          </h2>
-        </div>
+            {/* Header */}
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-3xl font-bold text-gray-800">
+                Individual Wise Target Sheet Detail
+              </h2>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-600">Status:</span>
+                <span className={`px-3 py-1 text-sm font-semibold rounded-full capitalize ${
+                  data?.status?.includes("approved") ? "bg-emerald-100 text-emerald-700" :
+                  data?.status?.includes("reject") ? "bg-red-100 text-red-700" :
+                  "bg-orange-100 text-orange-700"
+                }`}>
+                  {data?.status?.replace(/_/g, " ") || "N/A"}
+                </span>
+              </div>
+            </div>
         <hr
           className="h-1 border-0 mb-6"
           style={{ backgroundColor: theme.secondaryColor }}
@@ -143,36 +155,68 @@ const ViewIndividualWiseTargetSheet = () => {
         ) : (
           <>
             {/* Individual Info */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 p-4 border border-gray-200 rounded-xl bg-gray-200">
-              <div>
-                <span className="text-sm font-medium text-gray-600">
-                  Organization
-                </span>
-                <p className="text-lg font-semibold text-[#252C58]">
-                  {data?.organization || "N/A"}
-                </p>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 p-4 border border-gray-200 rounded-xl bg-gray-200">
+                <div>
+                  <span className="text-sm font-medium text-gray-600">
+                    Organization
+                  </span>
+                  <p className="text-lg font-semibold text-[#252C58]">
+                    {data?.organization || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-sm font-medium text-gray-600">
+                    Unique Code
+                  </span>
+                  <p className="text-lg font-semibold text-[#252C58]">
+                    {data?.uniqueCodeOrganization || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-sm font-medium text-gray-600">City</span>
+                  <p className="text-lg font-semibold text-[#252C58]">
+                    {data?.city || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-sm font-medium text-gray-600">Year</span>
+                  <p className="text-lg font-semibold text-[#252C58]">
+                    {data?.year || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-sm font-medium text-gray-600">Speciality</span>
+                  <p className="text-lg font-semibold text-[#252C58]">
+                    {data?.speciality || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-sm font-medium text-gray-600">Type of Surgery</span>
+                  <p className="text-lg font-semibold text-[#252C58]">
+                    {data?.typeOfSurgeryPerformed || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-sm font-medium text-gray-600">Submitted At</span>
+                  <p className="text-lg font-semibold text-[#252C58]">
+                    {data?.submittedAt
+                      ? new Date(data.submittedAt).toLocaleString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })
+                      : "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-sm font-medium text-gray-600">Individual Name</span>
+                  <p className="text-lg font-semibold text-[#252C58]">
+                    {data?.individualName || "N/A"}
+                  </p>
+                </div>
               </div>
-              <div>
-                <span className="text-sm font-medium text-gray-600">
-                  Unique Code
-                </span>
-                <p className="text-lg font-semibold text-[#252C58]">
-                  {data?.uniqueCodeOrganization || "N/A"}
-                </p>
-              </div>
-              <div>
-                <span className="text-sm font-medium text-gray-600">City</span>
-                <p className="text-lg font-semibold text-[#252C58]">
-                  {data?.city || "N/A"}
-                </p>
-              </div>
-              <div>
-                <span className="text-sm font-medium text-gray-600">Year</span>
-                <p className="text-lg font-semibold text-[#252C58]">
-                  {data?.year || "N/A"}
-                </p>
-              </div>
-            </div>
 
             {/* Approval Progress - compact timeline matching the existing UI */}
             <section className="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -230,6 +274,22 @@ const ViewIndividualWiseTargetSheet = () => {
                           </span>
                           <span className="text-xs text-gray-400">Step {index + 1} of {APPROVAL_ROLES.length}</span>
                         </div>
+                        {stage.remarks && (
+                          <p className="mt-1 text-xs text-gray-500 italic truncate" title={stage.remarks}>
+                            {stage.remarks}
+                          </p>
+                        )}
+                        {stage.actionDate && (
+                          <p className="mt-0.5 text-[10px] text-gray-400">
+                            {new Date(stage.actionDate).toLocaleString("en-GB", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </p>
+                        )}
                       </div>
                     </div>
                   );

@@ -46,7 +46,7 @@ const TeamwiseUniversalMonthlyPlanning = () => {
 
   return (
     <div className="w-full min-h-screen">
-      <BreadCrumb linkText={[{ text: "Customer Visit Plan" }, { text: "Universal Monthly Planning" }]} />
+      <BreadCrumb linkText={[{ text: "Customer Visit Plan" },{text :"Team Wise Monthly Planning" ,href:"/sales-executive/monthly-planning/teamwise-monthly-plan"}, { text: "Universal Monthly Planning" }]} />
       <div className="p-4 bg-white rounded-2xl">
         <h2 className="text-2xl font-bold text-gray-800 mb-4">
           Universal Monthly Planning {year ? `(${year})` : ""}

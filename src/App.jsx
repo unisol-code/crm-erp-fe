@@ -39,7 +39,7 @@ import {
   PreviewMonthlyPlanning,
   ViewMonthlyPlanningDetails,
   UpdateMonthlyPlanning,
-  ViewMonthWisePlanning,TeamwisemonthlyPlanning,TeamwiseUniversalMonthlyPlanning
+  ViewMonthWisePlanning,TeamwisemonthlyPlanning,TeamwiseUniversalMonthlyPlanning,DoctorDiscontinuePlanning
 } from "./pages/modules/salesExecutive/customerVisitPlan/montlyPlanning/index";
 
 import {
@@ -930,6 +930,7 @@ function App() {
               </SalesExecutiveLayout>
             }
           />
+
              <Route
             path="/sales-executive/monthly-planning/teamwise-monthly-plan"
             element={
@@ -938,6 +939,17 @@ function App() {
                 setActiveTab={setActiveTab}
               >
                 <TeamwisemonthlyPlanning />
+              </SalesExecutiveLayout>
+            }
+          />
+                <Route
+            path="/sales-executive/monthly-planning/doctor-discontinued-plannings"
+            element={
+              <SalesExecutiveLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <DoctorDiscontinuePlanning />
               </SalesExecutiveLayout>
             }
           />

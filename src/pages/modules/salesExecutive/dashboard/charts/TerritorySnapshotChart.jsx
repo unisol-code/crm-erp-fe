@@ -49,6 +49,8 @@ const CustomTooltip = ({ active, payload }) => {
           padding: "8px 12px",
           borderRadius: "6px",
           boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+          maxWidth: "220px", // Prevents tooltip from overflowing on small screens
+          wordBreak: "break-word",
         }}
       >
         <strong>{name}</strong>: {value}
@@ -110,7 +112,7 @@ const TerritorySnapshotChart = ({ city, speciality }) => {
   if (loading) {
     return (
       <Box
-        height={300}
+        height="100%" // Changed to 100% to fill parent
         display="flex"
         justifyContent="center"
         alignItems="center"
@@ -123,7 +125,7 @@ const TerritorySnapshotChart = ({ city, speciality }) => {
   if (!loading && chartData.length === 0) {
     return (
       <Box
-        height={300}
+        height="100%" // Changed to 100% to fill parent
         display="flex"
         justifyContent="center"
         alignItems="center"
@@ -136,14 +138,14 @@ const TerritorySnapshotChart = ({ city, speciality }) => {
   }
 
   return (
-    <ResponsiveContainer width="100%" aspect={1}>
+    <ResponsiveContainer width="100%" height="100%"> {/* Changed from aspect={1} */}
       <PieChart>
         <Pie
           data={chartData}
           cx="50%"
           cy="50%"
-          innerRadius={60}
-          outerRadius={120}
+          innerRadius="35%" // Changed from 60
+          outerRadius="65%" // Changed from 120
           paddingAngle={2}
           dataKey="value"
           animationBegin={0}
@@ -173,6 +175,7 @@ const TerritorySnapshotChart = ({ city, speciality }) => {
             display: "flex",
             justifyContent: "center",
             fontSize: "0.85rem",
+            paddingTop: "10px",
           }}
         />
         <Tooltip content={<CustomTooltip />} />
