@@ -251,6 +251,7 @@ function OrganizationalDatabase() {
           }
           addButtonText="Add New Organization"
           onExportClick={handleExport}
+          showExport={true}
         />
 
         {isEnviroSolution && (

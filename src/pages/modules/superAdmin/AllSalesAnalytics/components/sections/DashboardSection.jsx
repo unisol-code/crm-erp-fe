@@ -52,7 +52,7 @@ import { geoArea, geoCentroid } from "d3-geo";
 import indiaStatesGeo from "../../data/indiaStates.json";
 import Pagination from "../../../../../../components/uiComponents/pagination/Pagination.jsx";
 import LoaderSpinner from "../../../../../../components/uiComponents/loader/LoaderSpinner.jsx";
-import { TiEye} from "react-icons/ti";
+import { TiEye } from "react-icons/ti";
 function SummaryStat({ label, value, hint, tone }) {
   return (
     <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
@@ -304,55 +304,55 @@ function TotalStrip({ children }) {
 }
 
 export function DashboardSection({
-   hospitals,
-   filters,
-   kpis,
-   executives = [],
-   loading = false,
-   tableLoading = false,
-   paginationData = {},
-   onPageChange,
-   onItemsPerPageChange,
-   organizationData,
-   onSearch,
-   specialityData,
-   overviewData,
-   allIndividualData,
-   fetchAllIndividualData,
-   specificIndividualData,
-   fetchSpecificIndividualData,
-    allOrganizationsData,
-    fetchAllOrganizationsData,
-    specificOrganizationData,
-    fetchSpecificOrganizationData,
-    isEnviroSolution = false,
-    enviroData = null,
-    enviroKpis = [],
-    enviroLoading = false,
-    enviroError = null,
-    enviroGraphicalData = null,
-    enviroGraphicalLoading = false,
-    enviroGraphicalError = null,
-    individualGrphicalData = null,
-    individualGrphicalLoading = false,
-    individualGrphicalError = null,
-  }) {
-   const [drillDistrict, setDrillDistrict] = useState(null);
-   const [productCat, setProductCat] = useState("All");
-   const [hospitalSearch, setHospitalSearch] = useState("");
-   const [page, setPage] = useState(1);
-   const [limit, setLimit] = useState(10);
-   const [kpiDetailOpen, setKpiDetailOpen] = useState(false);
-   const [selectedProfileType, setSelectedProfileType] = useState(null);
-   const [selectedHospitalType, setSelectedHospitalType] = useState(null);
-   const [individualLoading, setIndividualLoading] = useState(false);
-   const [individualPage, setIndividualPage] = useState(1);
-   const [individualLimit, setIndividualLimit] = useState(10);
-   const [selectedDoctor, setSelectedDoctor] = useState(null);
-   const [selectedOrganization, setSelectedOrganization] = useState(null);
-   const [selectedOrgType, setSelectedOrgType] = useState(null);
-   const [orgLoading, setOrgLoading] = useState(false);
-   const [orgPage, setOrgPage] = useState(1);
+  hospitals,
+  filters,
+  kpis,
+  executives = [],
+  loading = false,
+  tableLoading = false,
+  paginationData = {},
+  onPageChange,
+  onItemsPerPageChange,
+  organizationData,
+  onSearch,
+  specialityData,
+  overviewData,
+  allIndividualData,
+  fetchAllIndividualData,
+  specificIndividualData,
+  fetchSpecificIndividualData,
+  allOrganizationsData,
+  fetchAllOrganizationsData,
+  specificOrganizationData,
+  fetchSpecificOrganizationData,
+  isEnviroSolution = false,
+  enviroData = null,
+  enviroKpis = [],
+  enviroLoading = false,
+  enviroError = null,
+  enviroGraphicalData = null,
+  enviroGraphicalLoading = false,
+  enviroGraphicalError = null,
+  individualGrphicalData = null,
+  individualGrphicalLoading = false,
+  individualGrphicalError = null,
+}) {
+  const [drillDistrict, setDrillDistrict] = useState(null);
+  const [productCat, setProductCat] = useState("All");
+  const [hospitalSearch, setHospitalSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [kpiDetailOpen, setKpiDetailOpen] = useState(false);
+  const [selectedProfileType, setSelectedProfileType] = useState(null);
+  const [selectedHospitalType, setSelectedHospitalType] = useState(null);
+  const [individualLoading, setIndividualLoading] = useState(false);
+  const [individualPage, setIndividualPage] = useState(1);
+  const [individualLimit, setIndividualLimit] = useState(10);
+  const [selectedDoctor, setSelectedDoctor] = useState(null);
+  const [selectedOrganization, setSelectedOrganization] = useState(null);
+  const [selectedOrgType, setSelectedOrgType] = useState(null);
+  const [orgLoading, setOrgLoading] = useState(false);
+  const [orgPage, setOrgPage] = useState(1);
   const [orgLimit, setOrgLimit] = useState(10);
   const [showAllSpecialities, setShowAllSpecialities] = useState(false);
   // Type selected in the "… Annual Turnover" organizations table
@@ -403,9 +403,9 @@ export function DashboardSection({
     const avgAchievement =
       filteredHospitals.length > 0
         ? Math.round(
-            filteredHospitals.reduce((sum, h) => sum + h.achievement, 0) /
-              filteredHospitals.length,
-          )
+          filteredHospitals.reduce((sum, h) => sum + h.achievement, 0) /
+          filteredHospitals.length,
+        )
         : 0;
 
     return [
@@ -454,53 +454,53 @@ export function DashboardSection({
         value:
           hospitalCount > 0
             ? filteredHospitals
-                .filter((h) => h.district === d.district)
-                .reduce((sum, h) => sum + h.visits, 0)
+              .filter((h) => h.district === d.district)
+              .reduce((sum, h) => sum + h.visits, 0)
             : d.value,
       };
     });
   }, [filteredHospitals]);
 
- const specialityChartData = useMemo(() => {
-  const data = specialityData?.data;
+  const specialityChartData = useMemo(() => {
+    const data = specialityData?.data;
 
-  // âœ… NEW format: { specialityWise: {...}, profileWiseSpeciality: {...} }
-  if (data?.specialityWise && typeof data.specialityWise === "object") {
-    const { specialityWise, profileWiseSpeciality = {} } = data;
+    // âœ… NEW format: { specialityWise: {...}, profileWiseSpeciality: {...} }
+    if (data?.specialityWise && typeof data.specialityWise === "object") {
+      const { specialityWise, profileWiseSpeciality = {} } = data;
 
-    return Object.entries(specialityWise).map(([name, value]) => {
-      // Build profiles breakdown for tooltip
-      const profiles = [];
-      Object.entries(profileWiseSpeciality).forEach(([profileType, specialities]) => {
-        if (specialities?.[name]) {
-          profiles.push({
-            typeOfDoctorProfile: profileType,
-            count: specialities[name],
-          });
-        }
+      return Object.entries(specialityWise).map(([name, value]) => {
+        // Build profiles breakdown for tooltip
+        const profiles = [];
+        Object.entries(profileWiseSpeciality).forEach(([profileType, specialities]) => {
+          if (specialities?.[name]) {
+            profiles.push({
+              typeOfDoctorProfile: profileType,
+              count: specialities[name],
+            });
+          }
+        });
+
+        return {
+          name,
+          value,
+          profiles,
+          totalDoctors: value,
+        };
       });
+    }
 
-      return {
-        name,
-        value,
-        profiles,
-        totalDoctors: value,
-      };
-    });
-  }
+    // ðŸ” Fallback: old array format (keep for backward compatibility)
+    if (Array.isArray(data)) {
+      return data.map((item) => ({
+        name: item.speciality || "Unknown",
+        value: item.totalDoctors || 0,
+        profiles: item.profiles || [],
+        totalDoctors: item.totalDoctors || 0,
+      }));
+    }
 
-  // ðŸ” Fallback: old array format (keep for backward compatibility)
-  if (Array.isArray(data)) {
-    return data.map((item) => ({
-      name: item.speciality || "Unknown",
-      value: item.totalDoctors || 0,
-      profiles: item.profiles || [],
-      totalDoctors: item.totalDoctors || 0,
-    }));
-  }
-
-  return [];
-}, [specialityData]);
+    return [];
+  }, [specialityData]);
   const formatSpecialityName = (name) => {
     if (!name) return "Unknown";
     // Remove speciality codes like (CARDIO), (ENDO) etc.
@@ -565,7 +565,7 @@ export function DashboardSection({
         : sortedSpecialities.slice(0, 10),
     [showAllSpecialities, sortedSpecialities],
   );
-  const displayKpis = isEnviroSolution && Array.isArray(enviroKpis) && enviroKpis.length > 0 
+  const displayKpis = isEnviroSolution && Array.isArray(enviroKpis) && enviroKpis.length > 0
     ? enviroKpis.filter(k => k.key !== "totalAgriculture" && k.key !== "totalWasteManagement")
     : (Array.isArray(kpis) && kpis.length > 0 ? kpis : updatedKPIS);
   const displayLoading = isEnviroSolution ? enviroLoading : loading;
@@ -1027,654 +1027,653 @@ export function DashboardSection({
           (rendered from fetchIndividualGrphicalAnalytics response - Enviro Solution only) */}
       {isEnviroSolution &&
         (individualGrphicalLoading || individualGrphicalData || individualGrphicalError) && (
-        <div className="mt-6">
-          <div className="mb-3">
-            <h2 className="text-lg md:text-xl font-bold text-[var(--theme-text-primary)]">
-              Agricultural Analytics &amp; Farmer Profiles
-            </h2>
-            <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5 font-medium">
-              Individuals summary, segment &amp; geographic breakdown, farmer &amp; government officer insights
-            </p>
-          </div>
+          <div className="mt-6">
+            <div className="mb-3">
+              <h2 className="text-lg md:text-xl font-bold text-[var(--theme-text-primary)]">
+                Agricultural Analytics &amp; Farmer Profiles
+              </h2>
+              <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5 font-medium">
+                Individuals summary, segment &amp; geographic breakdown, farmer &amp; government officer insights
+              </p>
+            </div>
 
-          {individualGrphicalLoading && !hasIndividualAnalytics ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              {[...Array(4)].map((_, i) => (
-                <div
-                  key={i}
-                  className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card-bg)] p-6 animate-pulse"
-                >
-                  <div className="h-4 w-40 bg-gray-200 rounded mb-4" />
-                  <div className="h-32 w-full bg-gray-100 rounded" />
-                </div>
-              ))}
-            </div>
-          ) : !hasIndividualAnalytics ? (
-            <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card-bg)] p-8 text-center">
-              <p className="text-sm font-medium text-[var(--theme-text-primary)]">
-                {individualGrphicalError
-                  ? individualGrphicalError
-                  : "No individual analytics data available"}
-              </p>
-              <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
-                Try changing the filters to load agricultural &amp; farmer profile analytics.
-              </p>
-            </div>
-          ) : (
-            <>
-              {/* Headline numbers */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <StatCard
-                  icon={LucideIcons.Users}
-                  label="Total Individuals"
-                  value={indivSummary?.totalIndividuals}
-                />
-                <StatCard
-                  icon={LucideIcons.Wheat}
-                  label="Total Farmers"
-                  value={indivSummary?.totalFarmers}
-                />
-                <StatCard
-                  icon={LucideIcons.ShieldCheck}
-                  label="Gov. Officers"
-                  value={indivSummary?.totalGovernmentOfficers}
-                />
+            {individualGrphicalLoading && !hasIndividualAnalytics ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                {[...Array(4)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card-bg)] p-6 animate-pulse"
+                  >
+                    <div className="h-4 w-40 bg-gray-200 rounded mb-4" />
+                    <div className="h-32 w-full bg-gray-100 rounded" />
+                  </div>
+                ))}
               </div>
+            ) : !hasIndividualAnalytics ? (
+              <div className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-card-bg)] p-8 text-center">
+                <p className="text-sm font-medium text-[var(--theme-text-primary)]">
+                  {individualGrphicalError
+                    ? individualGrphicalError
+                    : "No individual analytics data available"}
+                </p>
+                <p className="text-xs text-[var(--theme-text-secondary)] mt-1">
+                  Try changing the filters to load agricultural &amp; farmer profile analytics.
+                </p>
+              </div>
+            ) : (
+              <>
+                {/* Headline numbers */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <StatCard
+                    icon={LucideIcons.Users}
+                    label="Total Individuals"
+                    value={indivSummary?.totalIndividuals}
+                  />
+                  <StatCard
+                    icon={LucideIcons.Wheat}
+                    label="Total Farmers"
+                    value={indivSummary?.totalFarmers}
+                  />
+                  <StatCard
+                    icon={LucideIcons.ShieldCheck}
+                    label="Gov. Officers"
+                    value={indivSummary?.totalGovernmentOfficers}
+                  />
+                </div>
 
-              {/* Donuts + segment breakdown + geographic distribution */}
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
-                {/* 1. Total by Profile Type */}
-                <ChartCard title="Total by Profile Type">
-                  {indivProfileTypePie.length > 0 ? (
-                    <div className="flex flex-col items-center gap-3">
-                      <ResponsiveContainer width="100%" height={170}>
-                        <PieChart>
-                          <Pie
-                            data={indivProfileTypePie}
-                            dataKey="value"
-                            nameKey="name"
-                            innerRadius={44}
-                            outerRadius={72}
-                            paddingAngle={2}
-                          >
-                            {indivProfileTypePie.map((p, i) => (
-                              <Cell
-                                key={i}
-                                fill={
-                                  PROFILE_TYPE_COLORS[p.name] ||
-                                  INDIV_FALLBACK_COLORS[i % INDIV_FALLBACK_COLORS.length]
-                                }
-                              />
-                            ))}
-                          </Pie>
-                          <Tooltip
-                            contentStyle={{
-                              borderRadius: 12,
-                              border: "1px solid var(--theme-bg-sidebar)",
-                              background: "#ffffff",
-                            }}
-                            formatter={(v, name) => [`${v} individuals`, name]}
-                          />
-                        </PieChart>
-                      </ResponsiveContainer>
-                      <div className="flex flex-col gap-1.5 w-full">
-                        {indivProfileTypePie.map((p, i) => (
-                          <span
-                            key={p.name}
-                            className="flex items-center gap-2 text-xs text-[var(--theme-text-primary)]"
-                          >
-                            <span
-                              className="w-2.5 h-2.5 rounded-full shrink-0"
-                              style={{
-                                backgroundColor:
-                                  PROFILE_TYPE_COLORS[p.name] ||
-                                  INDIV_FALLBACK_COLORS[i % INDIV_FALLBACK_COLORS.length],
+                {/* Donuts + segment breakdown + geographic distribution */}
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
+                  {/* 1. Total by Profile Type */}
+                  <ChartCard title="Total by Profile Type">
+                    {indivProfileTypePie.length > 0 ? (
+                      <div className="flex flex-col items-center gap-3">
+                        <ResponsiveContainer width="100%" height={170}>
+                          <PieChart>
+                            <Pie
+                              data={indivProfileTypePie}
+                              dataKey="value"
+                              nameKey="name"
+                              innerRadius={44}
+                              outerRadius={72}
+                              paddingAngle={2}
+                            >
+                              {indivProfileTypePie.map((p, i) => (
+                                <Cell
+                                  key={i}
+                                  fill={
+                                    PROFILE_TYPE_COLORS[p.name] ||
+                                    INDIV_FALLBACK_COLORS[i % INDIV_FALLBACK_COLORS.length]
+                                  }
+                                />
+                              ))}
+                            </Pie>
+                            <Tooltip
+                              contentStyle={{
+                                borderRadius: 12,
+                                border: "1px solid var(--theme-bg-sidebar)",
+                                background: "#ffffff",
                               }}
+                              formatter={(v, name) => [`${v} individuals`, name]}
                             />
-                            <span className="font-semibold">{p.percentage}%</span>{" "}
-                            {profileTypeLegendLabel(p.name)}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
-                      No profile type data available
-                    </div>
-                  )}
-                </ChartCard>
-
-                {/* 2. By Segment */}
-                <ChartCard title="By Segment">
-                  {indivSegmentPie.length > 0 ? (
-                    <div className="flex flex-col items-center gap-3">
-                      <ResponsiveContainer width="100%" height={170}>
-                        <PieChart>
-                          <Pie
-                            data={indivSegmentPie}
-                            dataKey="value"
-                            nameKey="name"
-                            innerRadius={44}
-                            outerRadius={72}
-                            paddingAngle={2}
-                          >
-                            {indivSegmentPie.map((s, i) => (
-                              <Cell
-                                key={i}
-                                fill={
-                                  SEGMENT_COLORS[s.name] ||
-                                  INDIV_FALLBACK_COLORS[i % INDIV_FALLBACK_COLORS.length]
-                                }
-                              />
-                            ))}
-                          </Pie>
-                          <Tooltip
-                            contentStyle={{
-                              borderRadius: 12,
-                              border: "1px solid var(--theme-bg-sidebar)",
-                              background: "#ffffff",
-                            }}
-                            formatter={(v, name) => [`${v} individuals`, name]}
-                          />
-                        </PieChart>
-                      </ResponsiveContainer>
-                      <div className="flex flex-col gap-1.5 w-full">
-                        {indivSegmentPie.map((s, i) => (
-                          <span
-                            key={s.name}
-                            className="flex items-center gap-2 text-xs text-[var(--theme-text-primary)]"
-                          >
+                          </PieChart>
+                        </ResponsiveContainer>
+                        <div className="flex flex-col gap-1.5 w-full">
+                          {indivProfileTypePie.map((p, i) => (
                             <span
-                              className="w-2.5 h-2.5 rounded-full shrink-0"
-                              style={{
-                                backgroundColor:
-                                  SEGMENT_COLORS[s.name] ||
-                                  INDIV_FALLBACK_COLORS[i % INDIV_FALLBACK_COLORS.length],
-                              }}
-                            />
-                            <span className="font-semibold">{s.percentage}%</span> {s.name}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
-                      No segment data available
-                    </div>
-                  )}
-                </ChartCard>
-
-                {/* 3. Segment Profile Types Breakdown */}
-                <ChartCard title="Segment Profile Types Breakdown">
-                  {indivSegmentTypeBars.length > 0 ? (
-                    <ResponsiveContainer width="100%" height={230}>
-                      <BarChart
-                        data={indivSegmentTypeBars}
-                        margin={{ top: 15, right: 8, left: -18, bottom: 0 }}
-                      >
-                        <CartesianGrid vertical={false} stroke="var(--theme-bg-sidebar)" />
-                        <XAxis
-                          dataKey="segment"
-                          stroke="#6b7280"
-                          fontSize={10}
-                          interval={0}
-                          tickLine={false}
-                        />
-                        <YAxis stroke="#6b7280" fontSize={10} allowDecimals={false} />
-                        <Tooltip
-                          cursor={{ fill: "rgba(0,0,0,0.04)" }}
-                          formatter={(v, name) => [v, titleCase(name)]}
-                        />
-                        <Legend wrapperStyle={{ fontSize: 10 }} />
-                        {indivProfileTypeKeys.map((k, i) => (
-                          <Bar
-                            key={k}
-                            dataKey={k}
-                            stackId="segment"
-                            fill={
-                              PROFILE_TYPE_COLORS[k] ||
-                              INDIV_FALLBACK_COLORS[i % INDIV_FALLBACK_COLORS.length]
-                            }
-                          />
-                        ))}
-                      </BarChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
-                      No segment data available
-                    </div>
-                  )}
-                </ChartCard>
-
-                {/* 4. Geographic Distribution (India choropleth map) */}
-                <ChartCard title="Geographic Distribution">
-                  {indivStates.length > 0 ? (
-                    <div>
-                      <div className="relative">
-                        {/* Legend overlay (like the mock: state + count) */}
-                        <div className="absolute top-1 left-1 z-10 space-y-1">
-                          {indivStates.slice(0, 4).map((s) => (
-                            <div
-                              key={s.label}
-                              className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--theme-text-primary)] bg-white/90 rounded px-1.5 py-0.5 border border-[var(--theme-border)]"
+                              key={p.name}
+                              className="flex items-center gap-2 text-xs text-[var(--theme-text-primary)]"
                             >
                               <span
                                 className="w-2.5 h-2.5 rounded-full shrink-0"
-                                style={{ backgroundColor: stateFillFor(s.percentage) }}
-                              />
-                              <span className="truncate max-w-[120px]">{s.label}</span>
-                              <span className="font-bold">{s.count}</span>
-                            </div>
-                          ))}
-                        </div>
-
-                        <ComposableMap
-                          projection="geoMercator"
-                          projectionConfig={{ center: [82, 23], scale: 900 }}
-                          style={{ width: "100%", height: "auto" }}
-                        >
-                          <Geographies geography={indiaStatesGeo}>
-                            {({ geographies }) =>
-                              geographies.map((geo) => {
-                                const stateName = normalizeStateName(geo.properties?.ST_NM);
-                                const stateData = stateDataByName[stateName];
-                                return (
-                                  <Geography
-                                    key={geo.rsmKey}
-                                    geography={geo}
-                                    fill={
-                                      stateData
-                                        ? stateFillFor(stateData.percentage)
-                                        : "#e5e7eb"
-                                    }
-                                    stroke="#ffffff"
-                                    strokeWidth={0.7}
-                                    fillOpacity={
-                                      mapHover && mapHover.key !== geo.rsmKey ? 0.7 : 1
-                                    }
-                                    onMouseEnter={() =>
-                                      setMapHover({
-                                        key: geo.rsmKey,
-                                        name: geo.properties?.ST_NM,
-                                        count: stateData?.count || 0,
-                                        percentage: stateData?.percentage || 0,
-                                      })
-                                    }
-                                    onMouseLeave={() => setMapHover(null)}
-                                    style={{
-                                      cursor: "pointer",
-                                      transition: "fill-opacity 150ms",
-                                    }}
-                                  />
-                                );
-                              })
-                            }
-                          </Geographies>
-
-                          {/* Count labels on the states that have data */}
-                          {indivStates
-                            .map((s) => ({
-                              s,
-                              coordinates: stateCentroids[normalizeStateName(s.label)],
-                            }))
-                            .filter((x) => x.coordinates)
-                            .slice(0, 10)
-                            .map(({ s, coordinates }) => (
-                              <Marker key={s.label} coordinates={coordinates}>
-                                <text
-                                  textAnchor="middle"
-                                  dominantBaseline="central"
-                                  fontSize={11}
-                                  fontWeight={700}
-                                  fill={
-                                    (Number(s.percentage) || 0) >= 1 ? "#ffffff" : "#14532d"
-                                  }
-                                  style={{ pointerEvents: "none" }}
-                                >
-                                  {s.count}
-                                </text>
-                              </Marker>
-                            ))}
-                        </ComposableMap>
-                      </div>
-
-                      {/* Hovered state details */}
-                      <p className="text-xs text-[var(--theme-text-secondary)] mt-2 text-center font-medium">
-                        {mapHover
-                          ? `${mapHover.name}: ${Number(
-                              mapHover.count || 0,
-                            ).toLocaleString("en-IN")} individuals (${mapHover.percentage}%)`
-                          : "Hover over a state to see its individual count"}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
-                      No state data available
-                    </div>
-                  )}
-                </ChartCard>
-              </div>
-
-              {/* District treemap + monthly trend + lead sources */}
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
-                {/* 5. District Wise Distribution */}
-                <ChartCard title="District Wise Distribution">
-                  {indivDistrictCells.length > 0 ? (
-                    <ResponsiveContainer width="100%" height={230}>
-                      <Treemap
-                        data={indivDistrictCells}
-                        dataKey="size"
-                        stroke="#ffffff"
-                        content={<DistrictTreemapCell />}
-                      >
-                        <Tooltip
-                          formatter={(v, _n, entry) => [
-                            `${v} individuals`,
-                            `${entry?.payload?.name || ""}${
-                              entry?.payload?.state ? ` (${entry.payload.state})` : ""
-                            }`,
-                          ]}
-                        />
-                      </Treemap>
-                    </ResponsiveContainer>
-                  ) : (
-                    <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
-                      No district data available
-                    </div>
-                  )}
-                </ChartCard>
-
-                {/* 6. Monthly Lead Trend */}
-                <ChartCard title="Monthly Lead Trend">
-                  {indivMonthlyTrend.length > 0 ? (
-                    <ResponsiveContainer width="100%" height={230}>
-                      <LineChart
-                        data={indivMonthlyTrend}
-                        margin={{ top: 18, right: 12, left: -18, bottom: 0 }}
-                      >
-                        <CartesianGrid vertical={false} stroke="var(--theme-bg-sidebar)" />
-                        <XAxis dataKey="label" stroke="#6b7280" fontSize={10} tickLine={false} />
-                        <YAxis stroke="#6b7280" fontSize={10} allowDecimals={false} />
-                        <Tooltip
-                          cursor={{ stroke: "#cbd5e1" }}
-                          formatter={(v) => [v, "Individuals"]}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="count"
-                          stroke="#3b82f6"
-                          strokeWidth={2}
-                          dot={{ r: 3, fill: "#3b82f6" }}
-                          activeDot={{ r: 5 }}
-                          label={{ position: "top", fontSize: 10, fontWeight: 600, fill: "#374151" }}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
-                      No monthly trend data available
-                    </div>
-                  )}
-                </ChartCard>
-
-                {/* 7. Lead Sources */}
-                <ChartCard title="Lead Sources">
-                  {indivLeadSources.length > 0 ? (
-                    <ResponsiveContainer width="100%" height={230}>
-                      <BarChart
-                        data={indivLeadSources}
-                        layout="vertical"
-                        margin={{ top: 5, right: 36, left: 4, bottom: 0 }}
-                      >
-                        <CartesianGrid horizontal={false} stroke="var(--theme-bg-sidebar)" />
-                        <XAxis type="number" stroke="#6b7280" fontSize={10} allowDecimals={false} />
-                        <YAxis
-                          type="category"
-                          dataKey="label"
-                          stroke="#6b7280"
-                          fontSize={10}
-                          width={82}
-                        />
-                        <Tooltip
-                          cursor={{ fill: "rgba(0,0,0,0.04)" }}
-                          formatter={(v) => [v, "Individuals"]}
-                        />
-                        <Bar dataKey="count" fill="#3b82f6" radius={[0, 4, 4, 0]} barSize={18}>
-                          <LabelList
-                            dataKey="count"
-                            position="right"
-                            fontSize={10}
-                            fontWeight={600}
-                            fill="#374151"
-                          />
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
-                      No lead source data available
-                    </div>
-                  )}
-                </ChartCard>
-              </div>
-
-              {/* Farmer Profile Analytics */}
-              <ChartCard
-                title="Farmer Profile Analytics"
-                subtitle="Product interest, crops, payment modes & loan exposure"
-                className="mt-4"
-              >
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {/* Farmer Demographics */}
-                  <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
-                        Farmer Demographics
-                      </p>
-                      <LucideIcons.Users
-                        size={14}
-                        className="text-[var(--theme-primary)] shrink-0"
-                      />
-                    </div>
-                    <p className="text-xs text-[var(--theme-text-secondary)] mt-2">Total Farmers</p>
-                    <p className="text-2xl font-bold text-[var(--theme-text-primary)]">
-                      {Number(indivFarmer?.totalFarmers || 0).toLocaleString("en-IN")}
-                    </p>
-                  </div>
-
-                  <InsightTile title="By Product Interest" icon={LucideIcons.Wheat} items={indivFarmer?.byProduct} />
-                  <InsightTile title="By Crop Type" icon={LucideIcons.Sprout} items={indivFarmer?.byCropType} />
-                  <InsightTile title="By Payment Mode" icon={LucideIcons.CreditCard} items={indivFarmer?.byPaymentMode} />
-
-                  {/* Tentative Buying Month */}
-                  <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
-                        Tentative Buying Month
-                      </p>
-                      <LucideIcons.CalendarDays
-                        size={14}
-                        className="text-[var(--theme-primary)] shrink-0"
-                      />
-                    </div>
-                    <div className="mt-2 space-y-2">
-                      {(indivFarmer?.tentativeBuyingMonth || []).length === 0 ? (
-                        <p className="text-sm text-gray-400">No data available</p>
-                      ) : (
-                        indivFarmer.tentativeBuyingMonth.map((m) => (
-                          <div key={m.month} className="flex items-center gap-2 text-sm">
-                            <span className="font-bold text-[var(--theme-primary)] w-6 shrink-0">
-                              {m.count}
-                            </span>
-                            <span className="text-[var(--theme-text-primary)] w-24 shrink-0">
-                              {formatMonthLabel(m.month)}
-                            </span>
-                            <div className="h-2 flex-1 rounded-full bg-[var(--theme-bg-light)] overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-[var(--theme-primary)]"
                                 style={{
-                                  width: `${((Number(m.count) || 0) / tentativeMonthMax) * 100}%`,
+                                  backgroundColor:
+                                    PROFILE_TYPE_COLORS[p.name] ||
+                                    INDIV_FALLBACK_COLORS[i % INDIV_FALLBACK_COLORS.length],
                                 }}
                               />
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Existing Loans */}
-                  <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
-                        Existing Loans
-                      </p>
-                      <LucideIcons.Wallet
-                        size={14}
-                        className="text-[var(--theme-primary)] shrink-0"
-                      />
-                    </div>
-                    <p className="text-xs text-[var(--theme-text-secondary)] mt-2">
-                      Total Farmers with Loan
-                    </p>
-                    <p className="text-2xl font-bold text-[var(--theme-text-primary)]">
-                      {Number(indivFarmer?.existingLoan?.farmersWithLoan || 0)}
-                    </p>
-                    <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-[var(--theme-border)]">
-                      {[
-                        { label: "Total", value: indivFarmer?.existingLoan?.totalExistingLoan },
-                        { label: "Avg", value: indivFarmer?.existingLoan?.averageExistingLoan },
-                        { label: "Max", value: indivFarmer?.existingLoan?.maxExistingLoan },
-                      ].map((col) => (
-                        <div key={col.label} className="text-center">
-                          <p className="text-[10px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
-                            {col.label}
-                          </p>
-                          <p className="text-sm font-bold text-[var(--theme-text-primary)]">
-                            {formatLoanAmount(col.value)}
-                          </p>
+                              <span className="font-semibold">{p.percentage}%</span>{" "}
+                              {profileTypeLegendLabel(p.name)}
+                            </span>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
+                        No profile type data available
+                      </div>
+                    )}
+                  </ChartCard>
+
+                  {/* 2. By Segment */}
+                  <ChartCard title="By Segment">
+                    {indivSegmentPie.length > 0 ? (
+                      <div className="flex flex-col items-center gap-3">
+                        <ResponsiveContainer width="100%" height={170}>
+                          <PieChart>
+                            <Pie
+                              data={indivSegmentPie}
+                              dataKey="value"
+                              nameKey="name"
+                              innerRadius={44}
+                              outerRadius={72}
+                              paddingAngle={2}
+                            >
+                              {indivSegmentPie.map((s, i) => (
+                                <Cell
+                                  key={i}
+                                  fill={
+                                    SEGMENT_COLORS[s.name] ||
+                                    INDIV_FALLBACK_COLORS[i % INDIV_FALLBACK_COLORS.length]
+                                  }
+                                />
+                              ))}
+                            </Pie>
+                            <Tooltip
+                              contentStyle={{
+                                borderRadius: 12,
+                                border: "1px solid var(--theme-bg-sidebar)",
+                                background: "#ffffff",
+                              }}
+                              formatter={(v, name) => [`${v} individuals`, name]}
+                            />
+                          </PieChart>
+                        </ResponsiveContainer>
+                        <div className="flex flex-col gap-1.5 w-full">
+                          {indivSegmentPie.map((s, i) => (
+                            <span
+                              key={s.name}
+                              className="flex items-center gap-2 text-xs text-[var(--theme-text-primary)]"
+                            >
+                              <span
+                                className="w-2.5 h-2.5 rounded-full shrink-0"
+                                style={{
+                                  backgroundColor:
+                                    SEGMENT_COLORS[s.name] ||
+                                    INDIV_FALLBACK_COLORS[i % INDIV_FALLBACK_COLORS.length],
+                                }}
+                              />
+                              <span className="font-semibold">{s.percentage}%</span> {s.name}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
+                        No segment data available
+                      </div>
+                    )}
+                  </ChartCard>
+
+                  {/* 3. Segment Profile Types Breakdown */}
+                  <ChartCard title="Segment Profile Types Breakdown">
+                    {indivSegmentTypeBars.length > 0 ? (
+                      <ResponsiveContainer width="100%" height={230}>
+                        <BarChart
+                          data={indivSegmentTypeBars}
+                          margin={{ top: 15, right: 8, left: -18, bottom: 0 }}
+                        >
+                          <CartesianGrid vertical={false} stroke="var(--theme-bg-sidebar)" />
+                          <XAxis
+                            dataKey="segment"
+                            stroke="#6b7280"
+                            fontSize={10}
+                            interval={0}
+                            tickLine={false}
+                          />
+                          <YAxis stroke="#6b7280" fontSize={10} allowDecimals={false} />
+                          <Tooltip
+                            cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                            formatter={(v, name) => [v, titleCase(name)]}
+                          />
+                          <Legend wrapperStyle={{ fontSize: 10 }} />
+                          {indivProfileTypeKeys.map((k, i) => (
+                            <Bar
+                              key={k}
+                              dataKey={k}
+                              stackId="segment"
+                              fill={
+                                PROFILE_TYPE_COLORS[k] ||
+                                INDIV_FALLBACK_COLORS[i % INDIV_FALLBACK_COLORS.length]
+                              }
+                            />
+                          ))}
+                        </BarChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
+                        No segment data available
+                      </div>
+                    )}
+                  </ChartCard>
+
+                  {/* 4. Geographic Distribution (India choropleth map) */}
+                  <ChartCard title="Geographic Distribution">
+                    {indivStates.length > 0 ? (
+                      <div>
+                        <div className="relative">
+                          {/* Legend overlay (like the mock: state + count) */}
+                          <div className="absolute top-1 left-1 z-10 space-y-1">
+                            {indivStates.slice(0, 4).map((s) => (
+                              <div
+                                key={s.label}
+                                className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--theme-text-primary)] bg-white/90 rounded px-1.5 py-0.5 border border-[var(--theme-border)]"
+                              >
+                                <span
+                                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                                  style={{ backgroundColor: stateFillFor(s.percentage) }}
+                                />
+                                <span className="truncate max-w-[120px]">{s.label}</span>
+                                <span className="font-bold">{s.count}</span>
+                              </div>
+                            ))}
+                          </div>
+
+                          <ComposableMap
+                            projection="geoMercator"
+                            projectionConfig={{ center: [82, 23], scale: 900 }}
+                            style={{ width: "100%", height: "auto" }}
+                          >
+                            <Geographies geography={indiaStatesGeo}>
+                              {({ geographies }) =>
+                                geographies.map((geo) => {
+                                  const stateName = normalizeStateName(geo.properties?.ST_NM);
+                                  const stateData = stateDataByName[stateName];
+                                  return (
+                                    <Geography
+                                      key={geo.rsmKey}
+                                      geography={geo}
+                                      fill={
+                                        stateData
+                                          ? stateFillFor(stateData.percentage)
+                                          : "#e5e7eb"
+                                      }
+                                      stroke="#ffffff"
+                                      strokeWidth={0.7}
+                                      fillOpacity={
+                                        mapHover && mapHover.key !== geo.rsmKey ? 0.7 : 1
+                                      }
+                                      onMouseEnter={() =>
+                                        setMapHover({
+                                          key: geo.rsmKey,
+                                          name: geo.properties?.ST_NM,
+                                          count: stateData?.count || 0,
+                                          percentage: stateData?.percentage || 0,
+                                        })
+                                      }
+                                      onMouseLeave={() => setMapHover(null)}
+                                      style={{
+                                        cursor: "pointer",
+                                        transition: "fill-opacity 150ms",
+                                      }}
+                                    />
+                                  );
+                                })
+                              }
+                            </Geographies>
+
+                            {/* Count labels on the states that have data */}
+                            {indivStates
+                              .map((s) => ({
+                                s,
+                                coordinates: stateCentroids[normalizeStateName(s.label)],
+                              }))
+                              .filter((x) => x.coordinates)
+                              .slice(0, 10)
+                              .map(({ s, coordinates }) => (
+                                <Marker key={s.label} coordinates={coordinates}>
+                                  <text
+                                    textAnchor="middle"
+                                    dominantBaseline="central"
+                                    fontSize={11}
+                                    fontWeight={700}
+                                    fill={
+                                      (Number(s.percentage) || 0) >= 1 ? "#ffffff" : "#14532d"
+                                    }
+                                    style={{ pointerEvents: "none" }}
+                                  >
+                                    {s.count}
+                                  </text>
+                                </Marker>
+                              ))}
+                          </ComposableMap>
+                        </div>
+
+                        {/* Hovered state details */}
+                        <p className="text-xs text-[var(--theme-text-secondary)] mt-2 text-center font-medium">
+                          {mapHover
+                            ? `${mapHover.name}: ${Number(
+                              mapHover.count || 0,
+                            ).toLocaleString("en-IN")} individuals (${mapHover.percentage}%)`
+                            : "Hover over a state to see its individual count"}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
+                        No state data available
+                      </div>
+                    )}
+                  </ChartCard>
                 </div>
-              </ChartCard>
 
-              {/* Govt. Officer Analytics */}
-              <ChartCard
-                title="Govt. Officer Analytics"
-                subtitle="Services requested, scheme understanding & digital readiness"
-                className="mt-4"
-              >
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {/* Total Officers */}
-                  <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
-                        Total Officers
-                      </p>
-                      <LucideIcons.Building2
-                        size={14}
-                        className="text-[var(--theme-primary)] shrink-0"
-                      />
-                    </div>
-                    <p className="text-2xl font-bold text-[var(--theme-text-primary)] mt-2">
-                      {Number(indivGovt?.totalOfficers || 0)}
-                    </p>
-                  </div>
+                {/* District treemap + monthly trend + lead sources */}
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
+                  {/* 5. District Wise Distribution */}
+                  <ChartCard title="District Wise Distribution">
+                    {indivDistrictCells.length > 0 ? (
+                      <ResponsiveContainer width="100%" height={230}>
+                        <Treemap
+                          data={indivDistrictCells}
+                          dataKey="size"
+                          stroke="#ffffff"
+                          content={<DistrictTreemapCell />}
+                        >
+                          <Tooltip
+                            formatter={(v, _n, entry) => [
+                              `${v} individuals`,
+                              `${entry?.payload?.name || ""}${entry?.payload?.state ? ` (${entry.payload.state})` : ""
+                              }`,
+                            ]}
+                          />
+                        </Treemap>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
+                        No district data available
+                      </div>
+                    )}
+                  </ChartCard>
 
-                  {/* Frequently Requested Services */}
-                  <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
-                        Frequently Requested Services
-                      </p>
-                      <LucideIcons.ClipboardList
-                        size={14}
-                        className="text-[var(--theme-primary)] shrink-0"
-                      />
-                    </div>
-                 <ol className="mt-2 space-y-1.5">
-  {(indivGovt?.frequentlyRequestedServices || []).length === 0 ? (
-    <li className="text-sm text-gray-400 list-none">
-      No data available
-    </li>
-  ) : (
-    indivGovt.frequentlyRequestedServices.map((s, i) => (
-      <li
-        key={s.label}
-        className="flex items-center justify-between gap-2 text-xs"
-      >
-        {/* Service Name */}
-        <span className="text-[var(--theme-text-primary)] truncate flex-1">
-          <span className="font-semibold text-[var(--theme-text-secondary)] mr-1">
-            {i + 1}.
-          </span>
-          {s.label}
-        </span>
+                  {/* 6. Monthly Lead Trend */}
+                  <ChartCard title="Monthly Lead Trend">
+                    {indivMonthlyTrend.length > 0 ? (
+                      <ResponsiveContainer width="100%" height={230}>
+                        <LineChart
+                          data={indivMonthlyTrend}
+                          margin={{ top: 18, right: 12, left: -18, bottom: 0 }}
+                        >
+                          <CartesianGrid vertical={false} stroke="var(--theme-bg-sidebar)" />
+                          <XAxis dataKey="label" stroke="#6b7280" fontSize={10} tickLine={false} />
+                          <YAxis stroke="#6b7280" fontSize={10} allowDecimals={false} />
+                          <Tooltip
+                            cursor={{ stroke: "#cbd5e1" }}
+                            formatter={(v) => [v, "Individuals"]}
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="count"
+                            stroke="#3b82f6"
+                            strokeWidth={2}
+                            dot={{ r: 3, fill: "#3b82f6" }}
+                            activeDot={{ r: 5 }}
+                            label={{ position: "top", fontSize: 10, fontWeight: 600, fill: "#374151" }}
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
+                        No monthly trend data available
+                      </div>
+                    )}
+                  </ChartCard>
 
-        {/* Count + Percentage */}
-        <span className="flex items-center gap-3 whitespace-nowrap">
-          <span className="font-semibold text-[var(--theme-text-primary)]">
-            Count: {s.count}
-          </span>
-
-          <span className="font-semibold text-[var(--theme-text-primary)] min-w-[45px] text-right">
-            {s.percentage}%
-          </span>
-        </span>
-      </li>
-    ))
-  )}
-</ol>
-                  </div>
-
-                  <PercentListTile
-                    title="Scheme Understanding"
-                    icon={LucideIcons.Lightbulb}
-                    items={indivGovt?.schemeUnderstanding}
-                  />
-                  <PercentListTile
-                    title="Digitally Maintained"
-                    icon={LucideIcons.Database}
-                    items={indivGovt?.dataMaintainedDigitally}
-                  />
-                  <PercentListTile
-                    title="Management Tools"
-                    icon={LucideIcons.Table2}
-                    items={indivGovt?.dataManagementTools}
-                  />
-
-                  {/* Effective Language */}
-                  <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
-                        Effective Language
-                      </p>
-                      <LucideIcons.Languages
-                        size={14}
-                        className="text-[var(--theme-primary)] shrink-0"
-                      />
-                    </div>
-                    <div className="mt-2 space-y-1">
-                      {(indivGovt?.effectiveLanguage || []).length === 0 ? (
-                        <p className="text-sm text-gray-400">No data available</p>
-                      ) : (
-                        indivGovt.effectiveLanguage.map((l, i) => (
-                          <p key={`${l.label}-${i}`} className="text-sm text-[var(--theme-text-primary)]">
-                            <span className="font-bold">{titleCase(l.label)}</span>{" "}
-                            <span className="text-[var(--theme-text-secondary)]">({l.count})</span>
-                          </p>
-                        ))
-                      )}
-                    </div>
-                  </div>
+                  {/* 7. Lead Sources */}
+                  <ChartCard title="Lead Sources">
+                    {indivLeadSources.length > 0 ? (
+                      <ResponsiveContainer width="100%" height={230}>
+                        <BarChart
+                          data={indivLeadSources}
+                          layout="vertical"
+                          margin={{ top: 5, right: 36, left: 4, bottom: 0 }}
+                        >
+                          <CartesianGrid horizontal={false} stroke="var(--theme-bg-sidebar)" />
+                          <XAxis type="number" stroke="#6b7280" fontSize={10} allowDecimals={false} />
+                          <YAxis
+                            type="category"
+                            dataKey="label"
+                            stroke="#6b7280"
+                            fontSize={10}
+                            width={82}
+                          />
+                          <Tooltip
+                            cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                            formatter={(v) => [v, "Individuals"]}
+                          />
+                          <Bar dataKey="count" fill="#3b82f6" radius={[0, 4, 4, 0]} barSize={18}>
+                            <LabelList
+                              dataKey="count"
+                              position="right"
+                              fontSize={10}
+                              fontWeight={600}
+                              fill="#374151"
+                            />
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
+                        No lead source data available
+                      </div>
+                    )}
+                  </ChartCard>
                 </div>
-              </ChartCard>
-            </>
-          )}
-        </div>
-      )}
+
+                {/* Farmer Profile Analytics */}
+                <ChartCard
+                  title="Farmer Profile Analytics"
+                  subtitle="Product interest, crops, payment modes & loan exposure"
+                  className="mt-4"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {/* Farmer Demographics */}
+                    <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
+                          Farmer Demographics
+                        </p>
+                        <LucideIcons.Users
+                          size={14}
+                          className="text-[var(--theme-primary)] shrink-0"
+                        />
+                      </div>
+                      <p className="text-xs text-[var(--theme-text-secondary)] mt-2">Total Farmers</p>
+                      <p className="text-2xl font-bold text-[var(--theme-text-primary)]">
+                        {Number(indivFarmer?.totalFarmers || 0).toLocaleString("en-IN")}
+                      </p>
+                    </div>
+
+                    <InsightTile title="By Product Interest" icon={LucideIcons.Wheat} items={indivFarmer?.byProduct} />
+                    <InsightTile title="By Crop Type" icon={LucideIcons.Sprout} items={indivFarmer?.byCropType} />
+                    <InsightTile title="By Payment Mode" icon={LucideIcons.CreditCard} items={indivFarmer?.byPaymentMode} />
+
+                    {/* Tentative Buying Month */}
+                    <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
+                          Tentative Buying Month
+                        </p>
+                        <LucideIcons.CalendarDays
+                          size={14}
+                          className="text-[var(--theme-primary)] shrink-0"
+                        />
+                      </div>
+                      <div className="mt-2 space-y-2">
+                        {(indivFarmer?.tentativeBuyingMonth || []).length === 0 ? (
+                          <p className="text-sm text-gray-400">No data available</p>
+                        ) : (
+                          indivFarmer.tentativeBuyingMonth.map((m) => (
+                            <div key={m.month} className="flex items-center gap-2 text-sm">
+                              <span className="font-bold text-[var(--theme-primary)] w-6 shrink-0">
+                                {m.count}
+                              </span>
+                              <span className="text-[var(--theme-text-primary)] w-24 shrink-0">
+                                {formatMonthLabel(m.month)}
+                              </span>
+                              <div className="h-2 flex-1 rounded-full bg-[var(--theme-bg-light)] overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-[var(--theme-primary)]"
+                                  style={{
+                                    width: `${((Number(m.count) || 0) / tentativeMonthMax) * 100}%`,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Existing Loans */}
+                    <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
+                          Existing Loans
+                        </p>
+                        <LucideIcons.Wallet
+                          size={14}
+                          className="text-[var(--theme-primary)] shrink-0"
+                        />
+                      </div>
+                      <p className="text-xs text-[var(--theme-text-secondary)] mt-2">
+                        Total Farmers with Loan
+                      </p>
+                      <p className="text-2xl font-bold text-[var(--theme-text-primary)]">
+                        {Number(indivFarmer?.existingLoan?.farmersWithLoan || 0)}
+                      </p>
+                      <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-[var(--theme-border)]">
+                        {[
+                          { label: "Total", value: indivFarmer?.existingLoan?.totalExistingLoan },
+                          { label: "Avg", value: indivFarmer?.existingLoan?.averageExistingLoan },
+                          { label: "Max", value: indivFarmer?.existingLoan?.maxExistingLoan },
+                        ].map((col) => (
+                          <div key={col.label} className="text-center">
+                            <p className="text-[10px] font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
+                              {col.label}
+                            </p>
+                            <p className="text-sm font-bold text-[var(--theme-text-primary)]">
+                              {formatLoanAmount(col.value)}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </ChartCard>
+
+                {/* Govt. Officer Analytics */}
+                <ChartCard
+                  title="Govt. Officer Analytics"
+                  subtitle="Services requested, scheme understanding & digital readiness"
+                  className="mt-4"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {/* Total Officers */}
+                    <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
+                          Total Officers
+                        </p>
+                        <LucideIcons.Building2
+                          size={14}
+                          className="text-[var(--theme-primary)] shrink-0"
+                        />
+                      </div>
+                      <p className="text-2xl font-bold text-[var(--theme-text-primary)] mt-2">
+                        {Number(indivGovt?.totalOfficers || 0)}
+                      </p>
+                    </div>
+
+                    {/* Frequently Requested Services */}
+                    <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
+                          Frequently Requested Services
+                        </p>
+                        <LucideIcons.ClipboardList
+                          size={14}
+                          className="text-[var(--theme-primary)] shrink-0"
+                        />
+                      </div>
+                      <ol className="mt-2 space-y-1.5">
+                        {(indivGovt?.frequentlyRequestedServices || []).length === 0 ? (
+                          <li className="text-sm text-gray-400 list-none">
+                            No data available
+                          </li>
+                        ) : (
+                          indivGovt.frequentlyRequestedServices.map((s, i) => (
+                            <li
+                              key={s.label}
+                              className="flex items-center justify-between gap-2 text-xs"
+                            >
+                              {/* Service Name */}
+                              <span className="text-[var(--theme-text-primary)] truncate flex-1">
+                                <span className="font-semibold text-[var(--theme-text-secondary)] mr-1">
+                                  {i + 1}.
+                                </span>
+                                {s.label}
+                              </span>
+
+                              {/* Count + Percentage */}
+                              <span className="flex items-center gap-3 whitespace-nowrap">
+                                <span className="font-semibold text-[var(--theme-text-primary)]">
+                                  Count: {s.count}
+                                </span>
+
+                                <span className="font-semibold text-[var(--theme-text-primary)] min-w-[45px] text-right">
+                                  {s.percentage}%
+                                </span>
+                              </span>
+                            </li>
+                          ))
+                        )}
+                      </ol>
+                    </div>
+
+                    <PercentListTile
+                      title="Scheme Understanding"
+                      icon={LucideIcons.Lightbulb}
+                      items={indivGovt?.schemeUnderstanding}
+                    />
+                    <PercentListTile
+                      title="Digitally Maintained"
+                      icon={LucideIcons.Database}
+                      items={indivGovt?.dataMaintainedDigitally}
+                    />
+                    <PercentListTile
+                      title="Management Tools"
+                      icon={LucideIcons.Table2}
+                      items={indivGovt?.dataManagementTools}
+                    />
+
+                    {/* Effective Language */}
+                    <div className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
+                          Effective Language
+                        </p>
+                        <LucideIcons.Languages
+                          size={14}
+                          className="text-[var(--theme-primary)] shrink-0"
+                        />
+                      </div>
+                      <div className="mt-2 space-y-1">
+                        {(indivGovt?.effectiveLanguage || []).length === 0 ? (
+                          <p className="text-sm text-gray-400">No data available</p>
+                        ) : (
+                          indivGovt.effectiveLanguage.map((l, i) => (
+                            <p key={`${l.label}-${i}`} className="text-sm text-[var(--theme-text-primary)]">
+                              <span className="font-bold">{titleCase(l.label)}</span>{" "}
+                              <span className="text-[var(--theme-text-secondary)]">({l.count})</span>
+                            </p>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </ChartCard>
+              </>
+            )}
+          </div>
+        )}
 
       {/* ✅ Enviro: Organization & Turnover Analytics
           (rendered from fetchEnviroOrganizationsGrphicalAnalytics response) */}
@@ -1722,9 +1721,8 @@ export function DashboardSection({
                   <div>
                     {sectionPieData.length > 0 ? (
                       <div
-                        className={`grid gap-3 items-start ${
-                          sectionPieData.length > 1 ? "grid-cols-2" : "grid-cols-1"
-                        }`}
+                        className={`grid gap-3 items-start ${sectionPieData.length > 1 ? "grid-cols-2" : "grid-cols-1"
+                          }`}
                       >
                         {sectionPieData.map((section, idx) => {
                           const color = SECTION_COLORS[idx % SECTION_COLORS.length];
@@ -1814,31 +1812,56 @@ export function DashboardSection({
                       ))}
                     </div>
 
-                    {/* Agriculture Organizations by Type */}
-                    <div className="mt-3 rounded-xl border border-[var(--theme-border)] p-3">
-                      <p className="text-xs font-semibold text-[var(--theme-text-primary)] text-center mb-1">
+                    {/* Agriculture Organizations by Type - RESPONSIVE */}
+                    <div className="mt-3 rounded-xl border border-[var(--theme-border)] p-3 sm:p-4 w-full">
+                      <p className="text-xs sm:text-sm font-semibold text-[var(--theme-text-primary)] text-center mb-2 sm:mb-3">
                         {agricultureLabel} Organizations by Type
                       </p>
                       {agricultureTypeChart.length > 0 ? (
-                        <ResponsiveContainer width="100%" height={160}>
+                        <ResponsiveContainer width="100%" height={220}>
                           <BarChart
                             data={agricultureTypeChart}
-                            margin={{ top: 12, right: 8, left: -18, bottom: 0 }}
+                            margin={{
+                              top: 20,
+                              right: 8,
+                              left: -20,
+                              bottom: 0,
+                            }}
+                            barCategoryGap="20%"
                           >
                             <CartesianGrid vertical={false} stroke="var(--theme-bg-sidebar)" />
                             <XAxis
                               dataKey="type"
                               stroke="#6b7280"
                               fontSize={10}
-                              interval={0}
                               tickLine={false}
+                              interval={0}
+                              angle={agricultureTypeChart.length > 4 ? -30 : 0}
+                              textAnchor={agricultureTypeChart.length > 4 ? "end" : "middle"}
+                              height={agricultureTypeChart.length > 4 ? 60 : 30}
+                              tickFormatter={(value) =>
+                                typeof value === "string" && value.length > 12
+                                  ? `${value.slice(0, 10)}…`
+                                  : value
+                              }
                             />
-                            <YAxis stroke="#6b7280" fontSize={10} allowDecimals={false} />
+                            <YAxis
+                              stroke="#6b7280"
+                              fontSize={10}
+                              allowDecimals={false}
+                              width={35}
+                            />
                             <Tooltip
                               cursor={{ fill: "rgba(0,0,0,0.04)" }}
                               formatter={(value) => [`${value} organizations`, "Organizations"]}
+                              labelFormatter={(label) => label}
+                              contentStyle={{
+                                fontSize: "12px",
+                                borderRadius: "8px",
+                                padding: "6px 10px",
+                              }}
                             />
-                            <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]}>
+                            <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={48}>
                               <LabelList
                                 dataKey="count"
                                 position="top"
@@ -1849,7 +1872,7 @@ export function DashboardSection({
                           </BarChart>
                         </ResponsiveContainer>
                       ) : (
-                        <div className="flex items-center justify-center h-[160px] text-sm text-gray-400">
+                        <div className="flex items-center justify-center h-[220px] text-sm text-gray-400">
                           No type data available
                         </div>
                       )}
@@ -1907,115 +1930,115 @@ export function DashboardSection({
                   )}
                 </div>
               </ChartCard>
-            <div className="xl:col-span-2 min-w-0">
-              {/* 3. Agriculture Annual Turnover */}
-              <ChartCard title={`${agricultureLabel} Annual Turnover`}>
-                <TotalStrip>
-                  Total {agricultureLabel} Turnover:{" "}
-                  <span className="font-bold">{formatINR(agriTurnoverTotal)}</span>
-                </TotalStrip>
+              <div className="xl:col-span-2 min-w-0">
+                {/* 3. Agriculture Annual Turnover */}
+                <ChartCard title={`${agricultureLabel} Annual Turnover`}>
+                  <TotalStrip>
+                    Total {agricultureLabel} Turnover:{" "}
+                    <span className="font-bold">{formatINR(agriTurnoverTotal)}</span>
+                  </TotalStrip>
 
-                <div className="mt-3">
-                  {agriTurnoverChart.length > 0 ? (
-                    <ResponsiveContainer width="100%" height={180}>
-                      <BarChart
-                        data={agriTurnoverChart}
-                        margin={{ top: 15, right: 8, left: 0, bottom: 0 }}
-                      >
-                        <CartesianGrid vertical={false} stroke="var(--theme-bg-sidebar)" />
-                        <XAxis
-                          dataKey="type"
-                          stroke="#6b7280"
-                          fontSize={10}
-                          interval={0}
-                          tickLine={false}
-                        />
-                        <YAxis
-                          stroke="#6b7280"
-                          fontSize={10}
-                          width={55}
-                          tickFormatter={formatCompactINR}
-                        />
-                        <Tooltip
-                          cursor={{ fill: "rgba(0,0,0,0.04)" }}
-                          formatter={(value) => [formatINR(value), "Annual Turnover"]}
-                        />
-                        <Bar dataKey="turnover" fill="#3b82f6" radius={[4, 4, 0, 0]}>
-                          <LabelList
-                            dataKey="turnoverLabel"
-                            position="top"
+                  <div className="mt-3">
+                    {agriTurnoverChart.length > 0 ? (
+                      <ResponsiveContainer width="100%" height={180}>
+                        <BarChart
+                          data={agriTurnoverChart}
+                          margin={{ top: 15, right: 8, left: 0, bottom: 0 }}
+                        >
+                          <CartesianGrid vertical={false} stroke="var(--theme-bg-sidebar)" />
+                          <XAxis
+                            dataKey="type"
+                            stroke="#6b7280"
                             fontSize={10}
-                            fontWeight={600}
+                            interval={0}
+                            tickLine={false}
                           />
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
-                      No turnover data available
-                    </div>
-                  )}
-                </div>
+                          <YAxis
+                            stroke="#6b7280"
+                            fontSize={10}
+                            width={55}
+                            tickFormatter={formatCompactINR}
+                          />
+                          <Tooltip
+                            cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                            formatter={(value) => [formatINR(value), "Annual Turnover"]}
+                          />
+                          <Bar dataKey="turnover" fill="#3b82f6" radius={[4, 4, 0, 0]}>
+                            <LabelList
+                              dataKey="turnoverLabel"
+                              position="top"
+                              fontSize={10}
+                              fontWeight={600}
+                            />
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
+                        No turnover data available
+                      </div>
+                    )}
+                  </div>
 
-                {/* Organizations of the selected type */}
-                <div className="mt-4 flex items-center justify-between gap-2 flex-wrap">
-                  <p className="text-sm font-semibold text-[var(--theme-text-primary)]">
-                    {selectedAgriType || "Agriculture"} Organizations
-                  </p>
-                  {(agriTurnover?.byType || []).length > 1 && (
-                    <select
-                      value={selectedAgriType}
-                      onChange={(e) => setSelectedAgriType(e.target.value)}
-                      className="text-xs border border-[var(--theme-border)] rounded-lg px-2 py-1 bg-[var(--theme-card-bg)] text-[var(--theme-text-primary)]"
-                    >
-                      {(agriTurnover?.byType || []).map((t) => (
-                        <option key={t.type} value={t.type}>
-                          {t.type} ({t.organizations || 0})
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
+                  {/* Organizations of the selected type */}
+                  <div className="mt-4 flex items-center justify-between gap-2 flex-wrap">
+                    <p className="text-sm font-semibold text-[var(--theme-text-primary)]">
+                      {selectedAgriType || "Agriculture"} Organizations
+                    </p>
+                    {(agriTurnover?.byType || []).length > 1 && (
+                      <select
+                        value={selectedAgriType}
+                        onChange={(e) => setSelectedAgriType(e.target.value)}
+                        className="text-xs border border-[var(--theme-border)] rounded-lg px-2 py-1 bg-[var(--theme-card-bg)] text-[var(--theme-text-primary)]"
+                      >
+                        {(agriTurnover?.byType || []).map((t) => (
+                          <option key={t.type} value={t.type}>
+                            {t.type} ({t.organizations || 0})
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
 
-                <div className="mt-2 max-h-[220px] overflow-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>SR. NO</TableHead>
-                        <TableHead> Orgnization Name</TableHead>
-                        <TableHead>Orgnization Type</TableHead>
-                        <TableHead className="text-right">Annual Turnover</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {agriOrganizations.length === 0 ? (
+                  <div className="mt-2 max-h-[220px] overflow-auto">
+                    <Table>
+                      <TableHeader>
                         <TableRow>
-                          <TableCell
-                            colSpan={4}
-                            className="text-center py-6 text-sm text-gray-400"
-                          >
-                            No organizations turnover data found
-                          </TableCell>
+                          <TableHead>SR. NO</TableHead>
+                          <TableHead> Orgnization Name</TableHead>
+                          <TableHead>Orgnization Type</TableHead>
+                          <TableHead className="text-right">Annual Turnover</TableHead>
                         </TableRow>
-                      ) : (
-                        agriOrganizations.map((org, idx) => (
-                          <TableRow key={`${org._id}-${idx}`}>
-                            <TableCell className="text-xs whitespace-nowrap">
-                             {idx + 1}
-                            </TableCell>
-                            <TableCell className="text-xs font-medium">{org.organizationName}</TableCell>
-                            <TableCell className="text-xs">{org.OrganizationType}</TableCell>
-                            <TableCell className="text-xs text-right whitespace-nowrap">
-                              {Number(org.annualTurnover || 0).toLocaleString("en-IN")}
+                      </TableHeader>
+                      <TableBody>
+                        {agriOrganizations.length === 0 ? (
+                          <TableRow>
+                            <TableCell
+                              colSpan={4}
+                              className="text-center py-6 text-sm text-gray-400"
+                            >
+                              No organizations turnover data found
                             </TableCell>
                           </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-              </ChartCard>
-            </div>
+                        ) : (
+                          agriOrganizations.map((org, idx) => (
+                            <TableRow key={`${org._id}-${idx}`}>
+                              <TableCell className="text-xs whitespace-nowrap">
+                                {idx + 1}
+                              </TableCell>
+                              <TableCell className="text-xs font-medium">{org.organizationName}</TableCell>
+                              <TableCell className="text-xs">{org.OrganizationType}</TableCell>
+                              <TableCell className="text-xs text-right whitespace-nowrap">
+                                {Number(org.annualTurnover || 0).toLocaleString("en-IN")}
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </ChartCard>
+              </div>
               {/* 4. Waste Management Annual Turnover */}
               {/* <ChartCard title={`${wasteTurnoverLabel} Annual Turnover`}>
                 <TotalStrip>
@@ -2109,201 +2132,201 @@ export function DashboardSection({
                   </Table>
                 </div>
               </ChartCard> */}
-              </div>
-            
+            </div>
+
           )}
         </div>
       )}
 
-        {/* Row 2: Speciality Intelligence */}
-        {!isEnviroSolution && (
-          <ChartCard
-            title="Speciality Intelligence"
-            subtitle={`${specialityChartData.length} specialities  ${totalDoctors} total doctors`}
-            className="mt-4"
-          >
-            {/* 1. Quick summary */}
-            {loading ? (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                {[...Array(4)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)] animate-pulse"
-                  >
-                    <div className="h-3 w-20 bg-gray-200 rounded mb-2" />
-                    <div className="h-6 w-24 bg-gray-200 rounded" />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <SummaryStat
-                  label="ðŸ† Top Speciality"
-                  value={formatSpecialityName(topSpeciality?.name) || "N/A"}
-                  hint={`${topSpeciality?.value || 0} doctors`}
-                />
-                <SummaryStat
-                  label="ðŸ©º Top Profile"
-                  value={profileTotals[0]?.name || "N/A"}
-                  hint={`${profileTotals[0]?.value || 0} doctors`}
-                />
-                <SummaryStat
-                  label="ðŸ“Š Total Specialities"
-                  value={String(specialityChartData.length)}
-                  hint="unique specialities"
-                />
-                <SummaryStat
-                  label="ðŸ‘¥ Total Doctors"
-                  value={String(totalDoctors)}
-                  hint="across all specialities"
-                />
-              </div>
-            )}
-
-            {/* 2. Doctors by profile type - only a few slices, so a donut stays readable */}
-            <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
-              <div className="md:col-span-1">
-                <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1">
-                  Doctors by Profile Type
-                </p>
-                {loading ? (
-                  <div className="flex items-center justify-center h-[180px]">
-                    <LoaderSpinner />
-                  </div>
-                ) : profileTotals.length > 0 ? (
-                  <ResponsiveContainer width="100%" height={180}>
-                    <PieChart>
-                      <Pie
-                        data={profileTotals}
-                        dataKey="value"
-                        nameKey="name"
-                        innerRadius={45}
-                        outerRadius={70}
-                        paddingAngle={2}
-                      >
-                        {profileTotals.map((_, i) => (
-                          <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        contentStyle={{
-                          borderRadius: 12,
-                          border: "1px solid var(--theme-bg-sidebar)",
-                          background: "#ffffff",
-                          padding: "12px",
-                        }}
-                        formatter={(value, name) => [`${value} doctors`, name]}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
-                    No profile data available
-                  </div>
-                )}
-              </div>
-              <div className="md:col-span-2 space-y-2 self-center">
-                {profileTotals.map((p, i) => (
-                  <div
-                    key={p.name}
-                    className="flex items-center justify-between gap-3 text-sm"
-                  >
-                    <span className="flex items-center gap-2 text-[var(--theme-text-primary)]">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: COLORS[i % COLORS.length] }}
-                      />
-                      {p.name}
-                    </span>
-                    <span className="font-semibold text-[var(--theme-text-primary)] whitespace-nowrap">
-                      {p.value}
-                      <span className="ml-1 text-xs font-normal text-[var(--theme-text-secondary)]">
-                        ({totalDoctors ? Math.round((p.value / totalDoctors) * 100) : 0}%)
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
+      {/* Row 2: Speciality Intelligence */}
+      {!isEnviroSolution && (
+        <ChartCard
+          title="Speciality Intelligence"
+          subtitle={`${specialityChartData.length} specialities  ${totalDoctors} total doctors`}
+          className="mt-4"
+        >
+          {/* 1. Quick summary */}
+          {loading ? (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {[...Array(4)].map((_, i) => (
+                <div
+                  key={i}
+                  className="rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)] animate-pulse"
+                >
+                  <div className="h-3 w-20 bg-gray-200 rounded mb-2" />
+                  <div className="h-6 w-24 bg-gray-200 rounded" />
+                </div>
+              ))}
             </div>
+          ) : (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <SummaryStat
+                label="ðŸ† Top Speciality"
+                value={formatSpecialityName(topSpeciality?.name) || "N/A"}
+                hint={`${topSpeciality?.value || 0} doctors`}
+              />
+              <SummaryStat
+                label="ðŸ©º Top Profile"
+                value={profileTotals[0]?.name || "N/A"}
+                hint={`${profileTotals[0]?.value || 0} doctors`}
+              />
+              <SummaryStat
+                label="ðŸ“Š Total Specialities"
+                value={String(specialityChartData.length)}
+                hint="unique specialities"
+              />
+              <SummaryStat
+                label="ðŸ‘¥ Total Doctors"
+                value={String(totalDoctors)}
+                hint="across all specialities"
+              />
+            </div>
+          )}
 
-            {/* 3. Speciality-wise doctors - ranked bars (Top 10 by default) */}
-            <div className="mt-4 pt-4 border-t border-[var(--theme-border)]">
-              <div className="flex items-center justify-between gap-3 mb-3">
-                <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
-                  Speciality-wise Doctors
-                </p>
-                {sortedSpecialities.length > 10 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAllSpecialities((prev) => !prev)}
-                    className="text-xs font-medium text-[var(--theme-primary)] hover:underline"
-                  >
-                    {showAllSpecialities
-                      ? "Show top 10 only"
-                      : `Show all ${sortedSpecialities.length}`}
-                  </button>
-                )}
-              </div>
-
+          {/* 2. Doctors by profile type - only a few slices, so a donut stays readable */}
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 rounded-xl border border-[var(--theme-border)] p-4 bg-[var(--theme-card-bg)]">
+            <div className="md:col-span-1">
+              <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider mb-1">
+                Doctors by Profile Type
+              </p>
               {loading ? (
-                <div className="space-y-2">
-                  {[...Array(6)].map((_, i) => (
-                    <div key={i} className="h-6 w-full bg-gray-200 rounded animate-pulse" />
-                  ))}
+                <div className="flex items-center justify-center h-[180px]">
+                  <LoaderSpinner />
                 </div>
-              ) : sortedSpecialities.length === 0 ? (
-                <div className="py-8 text-center text-sm text-gray-400">
-                  No speciality data available
-                </div>
+              ) : profileTotals.length > 0 ? (
+                <ResponsiveContainer width="100%" height={180}>
+                  <PieChart>
+                    <Pie
+                      data={profileTotals}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={45}
+                      outerRadius={70}
+                      paddingAngle={2}
+                    >
+                      {profileTotals.map((_, i) => (
+                        <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: 12,
+                        border: "1px solid var(--theme-bg-sidebar)",
+                        background: "#ffffff",
+                        padding: "12px",
+                      }}
+                      formatter={(value, name) => [`${value} doctors`, name]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
               ) : (
-                <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
-                  {visibleSpecialities.map((item, index) => {
-                    const barPct = topSpeciality?.value
-                      ? Math.round((item.value / topSpeciality.value) * 100)
-                      : 0;
-                    const share = totalDoctors
-                      ? Math.round((item.value / totalDoctors) * 100)
-                      : 0;
-                    const profileSplit = item.profiles
-                      ?.map((p) => `${p.typeOfDoctorProfile}: ${p.count}`)
-                      .join(", ");
-
-                    return (
-                      <div
-                        key={item.name}
-                        className="flex items-center gap-3"
-                        title={profileSplit ? `Profile split - ${profileSplit}` : undefined}
-                      >
-                        <span className="w-5 shrink-0 text-right text-xs text-[var(--theme-text-secondary)]">
-                          {index + 1}
-                        </span>
-                        <span
-                          className="w-36 sm:w-44 shrink-0 truncate text-sm text-[var(--theme-text-primary)]"
-                          title={formatSpecialityName(item.name)}
-                        >
-                          {formatSpecialityName(item.name)}
-                        </span>
-                        <div className="flex-1 h-2.5 bg-[var(--theme-bg-light)] rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-500"
-                            style={{
-                              width: `${barPct}%`,
-                              backgroundColor: COLORS[index % COLORS.length],
-                            }}
-                          />
-                        </div>
-                        <span className="w-16 shrink-0 text-right text-xs font-semibold text-[var(--theme-text-primary)]">
-                          {item.value}
-                          <span className="ml-1 font-normal text-[var(--theme-text-secondary)]">
-                            ({share}%)
-                          </span>
-                        </span>
-                      </div>
-                    );
-                  })}
+                <div className="flex items-center justify-center h-[180px] text-sm text-gray-400">
+                  No profile data available
                 </div>
               )}
             </div>
+            <div className="md:col-span-2 space-y-2 self-center">
+              {profileTotals.map((p, i) => (
+                <div
+                  key={p.name}
+                  className="flex items-center justify-between gap-3 text-sm"
+                >
+                  <span className="flex items-center gap-2 text-[var(--theme-text-primary)]">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: COLORS[i % COLORS.length] }}
+                    />
+                    {p.name}
+                  </span>
+                  <span className="font-semibold text-[var(--theme-text-primary)] whitespace-nowrap">
+                    {p.value}
+                    <span className="ml-1 text-xs font-normal text-[var(--theme-text-secondary)]">
+                      ({totalDoctors ? Math.round((p.value / totalDoctors) * 100) : 0}%)
+                    </span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 3. Speciality-wise doctors - ranked bars (Top 10 by default) */}
+          <div className="mt-4 pt-4 border-t border-[var(--theme-border)]">
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <p className="text-xs font-semibold text-[var(--theme-text-secondary)] uppercase tracking-wider">
+                Speciality-wise Doctors
+              </p>
+              {sortedSpecialities.length > 10 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllSpecialities((prev) => !prev)}
+                  className="text-xs font-medium text-[var(--theme-primary)] hover:underline"
+                >
+                  {showAllSpecialities
+                    ? "Show top 10 only"
+                    : `Show all ${sortedSpecialities.length}`}
+                </button>
+              )}
+            </div>
+
+            {loading ? (
+              <div className="space-y-2">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="h-6 w-full bg-gray-200 rounded animate-pulse" />
+                ))}
+              </div>
+            ) : sortedSpecialities.length === 0 ? (
+              <div className="py-8 text-center text-sm text-gray-400">
+                No speciality data available
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+                {visibleSpecialities.map((item, index) => {
+                  const barPct = topSpeciality?.value
+                    ? Math.round((item.value / topSpeciality.value) * 100)
+                    : 0;
+                  const share = totalDoctors
+                    ? Math.round((item.value / totalDoctors) * 100)
+                    : 0;
+                  const profileSplit = item.profiles
+                    ?.map((p) => `${p.typeOfDoctorProfile}: ${p.count}`)
+                    .join(", ");
+
+                  return (
+                    <div
+                      key={item.name}
+                      className="flex items-center gap-3"
+                      title={profileSplit ? `Profile split - ${profileSplit}` : undefined}
+                    >
+                      <span className="w-5 shrink-0 text-right text-xs text-[var(--theme-text-secondary)]">
+                        {index + 1}
+                      </span>
+                      <span
+                        className="w-36 sm:w-44 shrink-0 truncate text-sm text-[var(--theme-text-primary)]"
+                        title={formatSpecialityName(item.name)}
+                      >
+                        {formatSpecialityName(item.name)}
+                      </span>
+                      <div className="flex-1 h-2.5 bg-[var(--theme-bg-light)] rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{
+                            width: `${barPct}%`,
+                            backgroundColor: COLORS[index % COLORS.length],
+                          }}
+                        />
+                      </div>
+                      <span className="w-16 shrink-0 text-right text-xs font-semibold text-[var(--theme-text-primary)]">
+                        {item.value}
+                        <span className="ml-1 font-normal text-[var(--theme-text-secondary)]">
+                          ({share}%)
+                        </span>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
 
         </ChartCard>
@@ -2313,107 +2336,107 @@ export function DashboardSection({
 
       {/* Sales Executive Performance - Grouped Bar Chart */}
       {!isEnviroSolution && (
-      <ChartCard
-        title="Sales Executive Performance"
-        subtitle="Total Visits vs Success Visits"
-        className="mt-4"
-      >
-        {loading ? (
-          <div className="flex items-center justify-center h-[220px]">
-            <LoaderSpinner />
-          </div>
-        ) : (
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart
-              data={executives}
-              layout="vertical"
-              margin={{ left: 8, right: 16 }}
-            >
-              <CartesianGrid horizontal={false} stroke="var(--theme-bg-sidebar)" />
-              <XAxis type="number" stroke="#6b7280" fontSize={11} />
-              <YAxis
-                dataKey="name"
-                type="category"
-                stroke="#6b7280"
-                fontSize={12}
-                width={70}
-              />
-              <Tooltip
-                contentStyle={{
-                  borderRadius: 12,
-                  border: "1px solid var(--theme-bg-sidebar)",
-                  background: "#ffffff",
-                }}
-                formatter={(value, name) => {
-                  if (name === "planned")
-                    return [`${value} visits`, "Total Visits"];
-                  if (name === "completed")
-                    return [`${value} visits`, "Success Visits"];
-                  return [value, name];
-                }}
-              />
-              <Legend />
-              <Bar
-                dataKey="planned"
-                name="Total Visits"
-                fill="var(--theme-primary)"
-                radius={[0, 4, 4, 0]}
-              />
-              <Bar
-                dataKey="completed"
-                name="Success Visits"
-                fill="#22c55e"
-                radius={[0, 4, 4, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        )}
+        <ChartCard
+          title="Sales Executive Performance"
+          subtitle="Total Visits vs Success Visits"
+          className="mt-4"
+        >
+          {loading ? (
+            <div className="flex items-center justify-center h-[220px]">
+              <LoaderSpinner />
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart
+                data={executives}
+                layout="vertical"
+                margin={{ left: 8, right: 16 }}
+              >
+                <CartesianGrid horizontal={false} stroke="var(--theme-bg-sidebar)" />
+                <XAxis type="number" stroke="#6b7280" fontSize={11} />
+                <YAxis
+                  dataKey="name"
+                  type="category"
+                  stroke="#6b7280"
+                  fontSize={12}
+                  width={70}
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: "1px solid var(--theme-bg-sidebar)",
+                    background: "#ffffff",
+                  }}
+                  formatter={(value, name) => {
+                    if (name === "planned")
+                      return [`${value} visits`, "Total Visits"];
+                    if (name === "completed")
+                      return [`${value} visits`, "Success Visits"];
+                    return [value, name];
+                  }}
+                />
+                <Legend />
+                <Bar
+                  dataKey="planned"
+                  name="Total Visits"
+                  fill="var(--theme-primary)"
+                  radius={[0, 4, 4, 0]}
+                />
+                <Bar
+                  dataKey="completed"
+                  name="Success Visits"
+                  fill="#22c55e"
+                  radius={[0, 4, 4, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
 
-        <div className="mt-4 overflow-x-auto -mx-2">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Executive</TableHead>
-                <TableHead className="text-right">Total Visits</TableHead>
-                <TableHead className="text-right">Success Visits</TableHead>
-                <TableHead className="text-right">Achievement %</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
+          <div className="mt-4 overflow-x-auto -mx-2">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={5} className="p-8 text-center">
-                    <div className="flex justify-center items-center w-full">
-                      <LoaderSpinner />
-                    </div>
-                  </TableCell>
+                  <TableHead>Executive</TableHead>
+                  <TableHead className="text-right">Total Visits</TableHead>
+                  <TableHead className="text-right">Success Visits</TableHead>
+                  <TableHead className="text-right">Achievement %</TableHead>
+                  <TableHead />
                 </TableRow>
-              ) : executives.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="text-center py-8 text-sm text-gray-500"
-                  >
-                    No executive data available
-                  </TableCell>
-                </TableRow>
-              ) : (
-                executives.map((e) => (
-                  <TableRow key={e.id}>
-                    <TableCell className="font-medium">{e.name}</TableCell>
-                    <TableCell className="text-right">{e.planned}</TableCell>
-                    <TableCell className="text-right">{e.completed}</TableCell>
-                    <TableCell className="text-right">
-                      <AchievementBadge value={e.achievement} />
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="p-8 text-center">
+                      <div className="flex justify-center items-center w-full">
+                        <LoaderSpinner />
+                      </div>
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </ChartCard>
+                ) : executives.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={5}
+                      className="text-center py-8 text-sm text-gray-500"
+                    >
+                      No executive data available
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  executives.map((e) => (
+                    <TableRow key={e.id}>
+                      <TableCell className="font-medium">{e.name}</TableCell>
+                      <TableCell className="text-right">{e.planned}</TableCell>
+                      <TableCell className="text-right">{e.completed}</TableCell>
+                      <TableCell className="text-right">
+                        <AchievementBadge value={e.achievement} />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </ChartCard>
       )}
       {/* Row 5: Hospitals Table - Employee List Style */}
       {/* Table */}
@@ -2449,7 +2472,7 @@ export function DashboardSection({
                 label="Visits"
                 value={String(
                   DISTRICTS.find((d) => d.district === drillDistrict)?.value ??
-                    0,
+                  0,
                 )}
                 tone="success"
               />
